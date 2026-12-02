@@ -19,6 +19,9 @@ async function open(
 	name = 'index.html',
 	{ blockModule = false, timeout = 5000 } = {},
 ) {
+	await page.addInitScript(() => {
+		localStorage.setItem('web-component-demo-tabs', 'off');
+	});
 	await page.route('https://esm.sh/**', (route) =>
 		blockModule
 			? route.abort()
