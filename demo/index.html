@@ -36,6 +36,36 @@
 				<a href="./esm.html">esm.sh example</a>
 				<a href="./unpkg.html">unpkg example</a>
 			</nav>
+			<div
+				id="demo-tabs-controls"
+				class="demo-tabs-controls"
+				hidden
+				data-code-label="Code"
+				data-live-label="Live example"
+				data-on-label="On"
+				data-off-label="Off"
+			>
+				<button
+					type="button"
+					aria-pressed="false"
+					aria-label="Use tabs for examples"
+				>
+					Use tabs for examples
+					<span data-tabs-state aria-hidden="true">Off</span>
+				</button>
+				<p>
+					Your choice is saved for other component demos on this site
+					that support tabs.
+				</p>
+			</div>
+			<p
+				id="demo-tabs-status"
+				class="enhancement-status"
+				role="status"
+				hidden
+				data-load-failure-message="Demo tabs could not load. Code and live examples remain available together."
+				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
+			></p>
 		</header>
 
 		<main id="main" tabindex="-1">
@@ -57,7 +87,7 @@
 				</p>
 			</noscript>
 			<!-- Basic GET Request -->
-			<section id="basic-get">
+			<section id="basic-get" class="demo-section">
 				<h2>Basic GET Request</h2>
 				<p>
 					Wrap a labeled input in
@@ -65,13 +95,14 @@
 					<code>endpoint</code> to your API’s URL.
 				</p>
 
-				<div class="demo-section">
-					<p>
-						Using <code>endpoint="/api/search"</code> makes a GET
-						request to
-						<code>/api/search?query=WHAT_THE_USER_TYPED</code>.
-					</p>
-					<div class="code-demo-pair">
+				<p>
+					Using <code>endpoint="/api/search"</code> makes a GET
+					request to
+					<code>/api/search?query=WHAT_THE_USER_TYPED</code>.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
 						<micro-lighter
 							class="code-panel"
 							language="html"
@@ -92,6 +123,7 @@
   &lt;/label&gt;
 <mark>&lt;/dynamic-datalist&gt;</mark></code></pre>
 						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
 							<form action="#">
 								<dynamic-datalist
@@ -118,24 +150,25 @@
 								</div>
 							</form>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
 			<!-- Bootstrap Options -->
-			<section id="bootstrap">
+			<section id="bootstrap" class="demo-section">
 				<h2>Bootstrap Options</h2>
 				<p>
 					Populate the datalist when the component loads, without
 					waiting for user input.
 				</p>
 
-				<div class="demo-section">
-					<p>
-						Adding <code>bootstrap</code> requests
-						<code>/api/bootstrap</code> without a query.
-					</p>
-					<div class="code-demo-pair">
+				<p>
+					Adding <code>bootstrap</code> requests
+					<code>/api/bootstrap</code> without a query.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
 						<micro-lighter
 							class="code-panel"
 							language="html"
@@ -157,6 +190,7 @@
   &lt;/label&gt;
 <mark>&lt;/dynamic-datalist&gt;</mark></code></pre>
 						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
 							<form action="#">
 								<dynamic-datalist
@@ -184,23 +218,24 @@
 								</div>
 							</form>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
 			<!-- POST Request -->
-			<section id="post-request">
+			<section id="post-request" class="demo-section">
 				<h2>POST Request</h2>
 				<p>
 					Send the search query using a POST request with a JSON body.
 				</p>
 
-				<div class="demo-section">
-					<p>
-						Using <code>method="post"</code> makes a POST request
-						with JSON body: <code>{ "query": "..." }</code>.
-					</p>
-					<div class="code-demo-pair">
+				<p>
+					Using <code>method="post"</code> makes a POST request with
+					JSON body: <code>{ "query": "..." }</code>.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
 						<micro-lighter
 							class="code-panel"
 							language="html"
@@ -222,6 +257,7 @@
   &lt;/label&gt;
 <mark>&lt;/dynamic-datalist&gt;</mark></code></pre>
 						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
 							<form action="#">
 								<dynamic-datalist
@@ -249,22 +285,23 @@
 								</div>
 							</form>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
 			<!-- Custom Variable Name -->
-			<section id="custom-key">
+			<section id="custom-key" class="demo-section">
 				<h2>Custom Variable Name</h2>
 				<p>Change the variable name used for the query parameter.</p>
 
-				<div class="demo-section">
-					<p>
-						Using <code>key="term"</code> sends the query as
-						<code>/api/search?term=...</code> (GET) or
-						<code>{ "term": "..." }</code> (POST).
-					</p>
-					<div class="code-demo-pair">
+				<p>
+					Using <code>key="term"</code> sends the query as
+					<code>/api/search?term=...</code> (GET) or
+					<code>{ "term": "..." }</code> (POST).
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
 						<micro-lighter
 							class="code-panel"
 							language="html"
@@ -287,6 +324,7 @@
   &lt;/label&gt;
 <mark>&lt;/dynamic-datalist&gt;</mark></code></pre>
 						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
 							<form action="#">
 								<dynamic-datalist
@@ -315,24 +353,25 @@
 								</div>
 							</form>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
 			<!-- Using Existing Datalist -->
-			<section id="existing-datalist">
+			<section id="existing-datalist" class="demo-section">
 				<h2>Using Existing Datalist</h2>
 				<p>Enhance existing datalist elements with dynamic fetching.</p>
 
-				<div class="demo-section">
-					<p>
-						When the input already has a datalist, the component
-						will reuse that list and replace its options after a
-						successful response. Initial options remain available
-						without JavaScript or before the first successful
-						response. A failed request keeps the current options.
-					</p>
-					<div class="code-demo-pair">
+				<p>
+					When the input already has a datalist, the component will
+					reuse that list and replace its options after a successful
+					response. Initial options remain available without
+					JavaScript or before the first successful response. A failed
+					request keeps the current options.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
 						<micro-lighter
 							class="code-panel"
 							language="html"
@@ -358,6 +397,7 @@
   &lt;/datalist&gt;
 <mark>&lt;/dynamic-datalist&gt;</mark></code></pre>
 						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
 							<form action="#">
 								<dynamic-datalist
@@ -391,7 +431,7 @@
 								</div>
 							</form>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
@@ -407,53 +447,54 @@
 						suggestions.
 					</p>
 					<div class="code-demo-pair">
-						<micro-lighter
-							class="code-panel"
-							language="html"
-							controls="copy"
-							data-label="HTML"
-						>
-							<pre
-								aria-label="Product Search code 6"
-								tabindex="0"
-							><code>&lt;form action="/search" method="get"&gt;
-  <mark>&lt;dynamic-datalist
-    endpoint="/api/products"&gt;</mark>
-    &lt;label for="product-search"&gt;
-      Search products
-      &lt;input
-        type="search"
-        id="product-search"
-        name="q"
-        placeholder="Search for products..." /&gt;
-    &lt;/label&gt;
-  <mark>&lt;/dynamic-datalist&gt;</mark>
-  &lt;button type="submit"&gt;Search&lt;/button&gt;
-&lt;/form&gt;</code></pre>
-						</micro-lighter>
-						<div class="demo" data-demo-label="Live example">
-							<form action="#">
-								<dynamic-datalist
-									id="example5"
-									endpoint="/api/products"
-								>
-									<label for="product-search"
-										>Search products
-										<input
-											type="search"
-											id="product-search"
-											name="q"
-											placeholder="Search for products..."
-										/>
-									</label>
-								</dynamic-datalist>
-								<button type="submit">Search</button>
-								<div id="log5" class="log">
-									<strong>Ready:</strong> Type to search
-									products
-								</div>
-							</form>
-						</div>
+						<tabbed-interface data-demo-tabs presentation="linear">
+							<h4 data-demo-tab="code" hidden>Code</h4>
+							<micro-lighter
+								class="code-panel"
+								language="html"
+								controls="copy"
+								data-label="HTML"
+							>
+								<pre
+									aria-label="Product Search code 6"
+									tabindex="0"
+								><code><mark>&lt;dynamic-datalist
+  endpoint="/api/products"&gt;</mark>
+  &lt;label for="product-search"&gt;
+    Search products
+    &lt;input
+      type="search"
+      id="product-search"
+      name="q"
+      placeholder="Search for products..." /&gt;
+  &lt;/label&gt;
+<mark>&lt;/dynamic-datalist&gt;</mark></code></pre>
+							</micro-lighter>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
+							<div class="demo" data-demo-label="Live example">
+								<form action="#">
+									<dynamic-datalist
+										id="example5"
+										endpoint="/api/products"
+									>
+										<label for="product-search"
+											>Search products
+											<input
+												type="search"
+												id="product-search"
+												name="q"
+												placeholder="Search for products..."
+											/>
+										</label>
+									</dynamic-datalist>
+									<button type="submit">Search</button>
+									<div id="log5" class="log">
+										<strong>Ready:</strong> Type to search
+										products
+									</div>
+								</form>
+							</div>
+						</tabbed-interface>
 					</div>
 				</div>
 
@@ -465,55 +506,60 @@
 						the component doesn’t wait for a special character.
 					</p>
 					<div class="code-demo-pair">
-						<micro-lighter
-							class="code-panel"
-							language="html"
-							controls="copy"
-							data-label="HTML"
-						>
-							<pre
-								aria-label="User Mention/Tag code 7"
-								tabindex="0"
-							><code>&lt;form action="/comment" method="post"&gt;
-  <mark>&lt;dynamic-datalist
-    endpoint="/api/users"
-    key="username"&gt;</mark>
-    &lt;label for="mention"&gt;
-      Mention a user
-      &lt;input
-        type="text"
-        id="mention"
-        name="mention"
-        placeholder="Start typing @..." /&gt;
-    &lt;/label&gt;
-  <mark>&lt;/dynamic-datalist&gt;</mark>
-  &lt;button type="submit"&gt;Post&lt;/button&gt;
-&lt;/form&gt;</code></pre>
-						</micro-lighter>
-						<div class="demo" data-demo-label="Live example">
-							<form action="#">
-								<dynamic-datalist
-									id="example6"
-									endpoint="/api/users"
-									key="username"
-								>
-									<label for="mention"
-										>Mention a user
-										<input
-											type="text"
-											id="mention"
-											name="mention"
-											placeholder="Start typing @..."
-										/>
-										<small>Type @ followed by a name</small>
-									</label>
-								</dynamic-datalist>
-								<button type="submit">Post</button>
-								<div id="log6" class="log">
-									<strong>Ready:</strong> Type to search users
-								</div>
-							</form>
-						</div>
+						<tabbed-interface data-demo-tabs presentation="linear">
+							<h4 data-demo-tab="code" hidden>Code</h4>
+							<micro-lighter
+								class="code-panel"
+								language="html"
+								controls="copy"
+								data-label="HTML"
+							>
+								<pre
+									aria-label="User Mention/Tag code 7"
+									tabindex="0"
+								><code><mark>&lt;dynamic-datalist
+  endpoint="/api/users"
+  key="username"&gt;</mark>
+  &lt;label for="mention"&gt;
+    Mention a user
+    &lt;input
+      type="text"
+      id="mention"
+      name="mention"
+      placeholder="Start typing @..." /&gt;
+  &lt;/label&gt;
+<mark>&lt;/dynamic-datalist&gt;</mark></code></pre>
+							</micro-lighter>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
+							<div class="demo" data-demo-label="Live example">
+								<form action="#">
+									<dynamic-datalist
+										id="example6"
+										endpoint="/api/users"
+										key="username"
+									>
+										<label for="mention"
+											>Mention a user
+											<input
+												type="text"
+												id="mention"
+												name="mention"
+												placeholder="Start typing @..."
+											/>
+											<small
+												>Type @ followed by a
+												name</small
+											>
+										</label>
+									</dynamic-datalist>
+									<button type="submit">Post</button>
+									<div id="log6" class="log">
+										<strong>Ready:</strong> Type to search
+										users
+									</div>
+								</form>
+							</div>
+						</tabbed-interface>
 					</div>
 				</div>
 
@@ -524,99 +570,92 @@
 						location forms.
 					</p>
 					<div class="code-demo-pair">
-						<micro-lighter
-							class="code-panel"
-							language="html"
-							controls="copy"
-							data-label="HTML"
-						>
-							<pre
-								aria-label="Address Autocomplete code 8"
-								tabindex="0"
-							><code>&lt;form action="/checkout" method="post"&gt;
-  &lt;label for="name"&gt;Name
+						<tabbed-interface data-demo-tabs presentation="linear">
+							<h4 data-demo-tab="code" hidden>Code</h4>
+							<micro-lighter
+								class="code-panel"
+								language="html"
+								controls="copy"
+								data-label="HTML"
+							>
+								<pre
+									aria-label="Address Autocomplete code 8"
+									tabindex="0"
+								><code><mark>&lt;dynamic-datalist
+  endpoint="/api/addresses"&gt;</mark>
+  &lt;label for="address"&gt;Address
     &lt;input
       type="text"
-      id="name"
-      name="name"
+      id="address"
+      name="address"
+      placeholder="Start typing your address..."
       required /&gt;
   &lt;/label&gt;
-
-  <mark>&lt;dynamic-datalist
-    endpoint="/api/addresses"&gt;</mark>
-    &lt;label for="address"&gt;Address
-      &lt;input
-        type="text"
-        id="address"
-        name="address"
-        placeholder="Start typing your address..."
-        required /&gt;
-    &lt;/label&gt;
-  <mark>&lt;/dynamic-datalist&gt;</mark>
-
-  &lt;button type="submit"&gt;Continue&lt;/button&gt;
-&lt;/form&gt;</code></pre>
-						</micro-lighter>
-						<div class="demo" data-demo-label="Live example">
-							<form action="#">
-								<label for="name"
-									>Name
-									<input
-										type="text"
-										id="name"
-										name="name"
-										required
-									/>
-								</label>
-
-								<dynamic-datalist
-									id="example7"
-									endpoint="/api/addresses"
-								>
-									<label for="address"
-										>Address
+<mark>&lt;/dynamic-datalist&gt;</mark></code></pre>
+							</micro-lighter>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
+							<div class="demo" data-demo-label="Live example">
+								<form action="#">
+									<label for="name"
+										>Name
 										<input
 											type="text"
-											id="address"
-											name="address"
-											placeholder="Start typing your address..."
+											id="name"
+											name="name"
 											required
 										/>
-										<small
-											>Begin typing an address to see
-											suggestions</small
-										>
 									</label>
-								</dynamic-datalist>
 
-								<button type="submit">Continue</button>
-								<div id="log7" class="log">
-									<strong>Ready:</strong> Type to search
-									addresses
-								</div>
-							</form>
-						</div>
+									<dynamic-datalist
+										id="example7"
+										endpoint="/api/addresses"
+									>
+										<label for="address"
+											>Address
+											<input
+												type="text"
+												id="address"
+												name="address"
+												placeholder="Start typing your address..."
+												required
+											/>
+											<small
+												>Begin typing an address to see
+												suggestions</small
+											>
+										</label>
+									</dynamic-datalist>
+
+									<button type="submit">Continue</button>
+									<div id="log7" class="log">
+										<strong>Ready:</strong> Type to search
+										addresses
+									</div>
+								</form>
+							</div>
+						</tabbed-interface>
 					</div>
 				</div>
 			</section>
 
 			<!-- Event Handling -->
-			<section id="event-handling">
+			<section id="event-handling" class="demo-section">
 				<h2>Event Handling</h2>
 				<p>
 					Listen for initialization, updated suggestions, and request
 					errors.
 				</p>
 
-				<div class="demo-section">
-					<p>
-						The component fires three custom events:
-						<code>dynamic-datalist:ready</code>,
-						<code>dynamic-datalist:update</code>, and
-						<code>dynamic-datalist:error</code>. This demo logs all
-						events in the visible log below the field.
-					</p>
-					<div class="code-demo-pair">
+				<p>
+					The component fires three custom events:
+					<code>dynamic-datalist:ready</code>,
+					<code>dynamic-datalist:update</code>, and
+					<code>dynamic-datalist:error</code>. This demo logs all
+					events in the visible log below the field.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
 						<micro-lighter
 							class="code-panel"
 							language="html"
@@ -669,6 +708,7 @@ const log = document.getElementById('log8');
   });</mark>
 &lt;/script&gt;</code></pre>
 						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
 							<form action="#">
 								<dynamic-datalist
@@ -695,7 +735,7 @@ const log = document.getElementById('log8');
 								</div>
 							</form>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
@@ -708,47 +748,51 @@ const log = document.getElementById('log8');
 					don’t have to choose a suggestion to continue.
 				</p>
 				<div class="code-demo-pair">
-					<micro-lighter
-						class="code-panel"
-						language="html"
-						controls="copy"
-						data-label="HTML"
-					>
-						<pre
-							aria-label="When suggestions can’t load code 10"
-							tabindex="0"
-						><code><mark>&lt;dynamic-datalist endpoint="/api/unavailable"&gt;</mark>
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="When suggestions can’t load code 10"
+								tabindex="0"
+							><code><mark>&lt;dynamic-datalist endpoint="/api/unavailable"&gt;</mark>
   &lt;label for="offline-search"&gt;Destination&lt;/label&gt;
   &lt;input id="offline-search" list="offline-options" /&gt;
   &lt;datalist id="offline-options"&gt;
     &lt;option&gt;Home&lt;/option&gt;
   &lt;/datalist&gt;
 <mark>&lt;/dynamic-datalist&gt;</mark></code></pre>
-					</micro-lighter>
-					<div class="demo" data-demo-label="Live example">
-						<dynamic-datalist
-							id="example10"
-							endpoint="/api/unavailable"
-						>
-							<label for="offline-search">Destination</label>
-							<input
-								id="offline-search"
-								name="destination"
-								list="offline-options"
-								aria-describedby="offline-help"
-							/>
-							<small id="offline-help"
-								>You can always type your own
-								destination.</small
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Live example">
+							<dynamic-datalist
+								id="example10"
+								endpoint="/api/unavailable"
 							>
-							<datalist id="offline-options">
-								<option>Home</option>
-							</datalist>
-						</dynamic-datalist>
-						<div id="log10" class="log" role="status">
-							Ready: Type to try an unavailable service.
+								<label for="offline-search">Destination</label>
+								<input
+									id="offline-search"
+									name="destination"
+									list="offline-options"
+									aria-describedby="offline-help"
+								/>
+								<small id="offline-help"
+									>You can always type your own
+									destination.</small
+								>
+								<datalist id="offline-options">
+									<option>Home</option>
+								</datalist>
+							</dynamic-datalist>
+							<div id="log10" class="log" role="status">
+								Ready: Type to try an unavailable service.
+							</div>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 

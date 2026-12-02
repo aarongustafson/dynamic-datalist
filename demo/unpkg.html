@@ -28,6 +28,36 @@
 				<a href="./index.html">All examples</a>
 				<a href="./esm.html">esm.sh example</a>
 			</nav>
+			<div
+				id="demo-tabs-controls"
+				class="demo-tabs-controls"
+				hidden
+				data-code-label="Code"
+				data-live-label="Live example"
+				data-on-label="On"
+				data-off-label="Off"
+			>
+				<button
+					type="button"
+					aria-pressed="false"
+					aria-label="Use tabs for examples"
+				>
+					Use tabs for examples
+					<span data-tabs-state aria-hidden="true">Off</span>
+				</button>
+				<p>
+					Your choice is saved for other component demos on this site
+					that support tabs.
+				</p>
+			</div>
+			<p
+				id="demo-tabs-status"
+				class="enhancement-status"
+				role="status"
+				hidden
+				data-load-failure-message="Demo tabs could not load. Code and live examples remain available together."
+				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
+			></p>
 		</header>
 		<main id="main" tabindex="-1">
 			<p
@@ -51,16 +81,18 @@
 					the current suggestions.
 				</p>
 				<div class="code-demo-pair">
-					<micro-lighter
-						class="code-panel"
-						language="html"
-						controls="copy"
-						data-label="HTML"
-					>
-						<pre
-							aria-label="Initial suggestions code 1"
-							tabindex="0"
-						><code><mark>&lt;dynamic-datalist endpoint="/api/demo" bootstrap&gt;</mark>
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Initial suggestions code 1"
+								tabindex="0"
+							><code><mark>&lt;dynamic-datalist endpoint="/api/demo" bootstrap&gt;</mark>
   &lt;label for="demo-input"&gt;Search&lt;/label&gt;
   &lt;input id="demo-input" name="demo" list="demo-options" /&gt;
   &lt;datalist id="demo-options"&gt;
@@ -73,36 +105,38 @@
 
   defineDynamicDatalist();</mark>
 &lt;/script&gt;</code></pre>
-					</micro-lighter>
-					<div class="demo" data-demo-label="Live example">
-						<dynamic-datalist endpoint="/api/demo" bootstrap>
-							<label for="demo-input">
-								Search
-								<input
-									type="text"
-									id="demo-input"
-									name="demo"
-									list="demo-options"
-									aria-describedby="demo-help"
-									placeholder="Type to fetch"
-								/>
-							</label>
-							<small id="demo-help"
-								>Choose a suggestion or type your own
-								value.</small
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Live example">
+							<dynamic-datalist endpoint="/api/demo" bootstrap>
+								<label for="demo-input">
+									Search
+									<input
+										type="text"
+										id="demo-input"
+										name="demo"
+										list="demo-options"
+										aria-describedby="demo-help"
+										placeholder="Type to fetch"
+									/>
+								</label>
+								<small id="demo-help"
+									>Choose a suggestion or type your own
+									value.</small
+								>
+								<datalist id="demo-options">
+									<option>Popular option</option>
+								</datalist>
+							</dynamic-datalist>
+							<noscript
+								><p>
+									Suggestions won’t update without JavaScript.
+									You can still type a value or use the
+									initial suggestion.
+								</p></noscript
 							>
-							<datalist id="demo-options">
-								<option>Popular option</option>
-							</datalist>
-						</dynamic-datalist>
-						<noscript
-							><p>
-								Suggestions won’t update without JavaScript. You
-								can still type a value or use the initial
-								suggestion.
-							</p></noscript
-						>
-					</div>
+						</div>
+					</tabbed-interface>
 				</div>
 			</section>
 		</main>
