@@ -258,7 +258,11 @@ export class DynamicDatalistElement extends HTMLElement {
 			this.__addObservers();
 			this.__initialized = true;
 			this.__emitEvent('ready');
-			if (shouldBootstrap && this.__connection === connection) {
+			if (
+				shouldBootstrap &&
+				this.__connection === connection &&
+				this.__debounceTimer === undefined
+			) {
 				this.__fetchOptions();
 			}
 		});

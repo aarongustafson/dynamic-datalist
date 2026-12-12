@@ -103,6 +103,8 @@ request to `/api/popular` on the first available animation frame. The request
 does not include a query parameter. With `method="post"`, the component sends
 a POST request with no body. Bootstrap results replace any existing datalist
 options, just like results fetched after user input.
+If a `ready` listener queues a query, that query takes precedence and the
+unfiltered bootstrap request is skipped.
 
 ### POST Request
 

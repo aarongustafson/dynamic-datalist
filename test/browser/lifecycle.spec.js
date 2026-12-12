@@ -8,7 +8,7 @@ test('native ready association and stale JSON survive a reconnect without losing
 		route.fulfill({
 			contentType: 'text/html',
 			body: `<!doctype html><html lang="en"><title>Lifecycle fixture</title>
-<dynamic-datalist endpoint="/api/search">
+<dynamic-datalist endpoint="/api/search" bootstrap>
   <label for="query">Search</label>
   <input id="query" list="choices">
   <datalist id="choices"><option>Authored choice</option></datalist>
@@ -18,8 +18,13 @@ import { DynamicDatalistElement } from '/dynamic-datalist.js';
 window.readyAssociations = [];
 document.querySelector('dynamic-datalist').addEventListener('dynamic-datalist:ready', ({ detail }) => {
   readyAssociations.push(detail.input.list === detail.datalist && detail.datalist.isConnected);
+  if (readyAssociations.length === 1) {
+    detail.input.value = 'Keep this value';
+    detail.input.dispatchEvent(new KeyboardEvent('keyup'));
+  }
 });
 window.fetch = async (url, { signal }) => {
+  window.requestURL = url;
   window.requestSignal = signal;
   return { ok: true, json: () => new Promise(resolve => { window.finishJSON = resolve; }) };
 };
@@ -33,11 +38,15 @@ customElements.define('dynamic-datalist', DynamicDatalistElement);
 		.toEqual([true]);
 	const input = page.getByRole('combobox', { name: 'Search' });
 	await input.focus();
-	await page.keyboard.type('Keep this value');
+	await expect
+		.poll(() => page.evaluate(() => window.requestURL))
+		.toBe('/api/search?query=Keep+this+value');
 	await expect
 		.poll(() => page.evaluate(() => typeof window.finishJSON))
 		.toBe('function');
 	await page.evaluate(() => {
+		window.oldJSON = window.finishJSON;
+		window.oldSignal = window.requestSignal;
 		const element = document.querySelector('dynamic-datalist');
 		element.remove();
 		document.body.appendChild(element);
@@ -45,12 +54,12 @@ customElements.define('dynamic-datalist', DynamicDatalistElement);
 	await expect
 		.poll(() => page.evaluate(() => window.readyAssociations))
 		.toEqual([true, true]);
-	await page.evaluate(() => window.finishJSON({ options: ['Stale result'] }));
+	await page.evaluate(() => window.oldJSON({ options: ['Stale result'] }));
 	await expect(input).toHaveValue('Keep this value');
 	await expect(page.locator('#choices option')).toHaveText([
 		'Authored choice',
 	]);
-	expect(await page.evaluate(() => window.requestSignal.aborted)).toBe(true);
+	expect(await page.evaluate(() => window.oldSignal.aborted)).toBe(true);
 });
 
 for (const delayed of [false, true]) {

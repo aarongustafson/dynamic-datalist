@@ -354,6 +354,7 @@ describe('DynamicDatalistElement', () => {
 			ok: true,
 			json: async () => ({ options: [] }),
 		});
+
 		const updatePromise = new Promise((resolve) => {
 			element.addEventListener('dynamic-datalist:update', resolve, {
 				once: true,
@@ -369,6 +370,35 @@ describe('DynamicDatalistElement', () => {
 			signal: expect.any(AbortSignal),
 			headers: { 'Content-Type': 'application/json' },
 		});
+	});
+
+	it('preserves a query queued by a ready listener instead of bootstrapping over it', async () => {
+		element.remove();
+		element.bootstrap = true;
+		const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue({
+			ok: true,
+			json: async () => ({ options: ['Ready query result'] }),
+		});
+		const ready = new Promise((resolve) => {
+			element.addEventListener(
+				'dynamic-datalist:ready',
+				({ detail }) => {
+					vi.useFakeTimers();
+					detail.input.value = 'ready query';
+					detail.input.dispatchEvent(new KeyboardEvent('keyup'));
+					resolve();
+				},
+				{ once: true },
+			);
+		});
+		document.body.appendChild(element);
+		await ready;
+		await vi.advanceTimersByTimeAsync(250);
+		expect(fetchSpy).toHaveBeenCalledOnce();
+		expect(fetchSpy).toHaveBeenCalledWith('/api/test?query=ready+query', {
+			signal: expect.any(AbortSignal),
+		});
+		expect(input.list.options[0].value).toBe('Ready query result');
 	});
 
 	it('should only bootstrap when present at connection time', async () => {

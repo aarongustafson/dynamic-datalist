@@ -40,7 +40,7 @@
 							"attribute": "bootstrap",
 							"type": { "text": "boolean" },
 							"default": "false",
-							"description": "Fetch without a query after setup. Sampled at connection; later changes do not fetch until reconnection."
+							"description": "Fetch without a query after setup unless a ready listener has queued a query. Sampled at connection; later changes do not fetch until reconnection."
 						}
 					],
 					"events": [
