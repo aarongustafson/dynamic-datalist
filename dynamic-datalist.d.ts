@@ -12,22 +12,25 @@ export interface DynamicDatalistUpdateDetail extends DynamicDatalistReadyDetail 
 }
 
 export interface DynamicDatalistErrorDetail extends DynamicDatalistReadyDetail {
-	error: any;
+	error: unknown;
 }
 
 export class DynamicDatalistElement extends HTMLElement {
 	/**
 	 * The endpoint URL for fetching datalist options.
 	 */
-	endpoint: string;
+	get endpoint(): string | null;
+	set endpoint(value: string | null | undefined);
 	/**
 	 * The HTTP method for the request (get or post).
 	 */
-	method: string;
+	get method(): string;
+	set method(value: string | null | undefined);
 	/**
 	 * The variable name for the query value in the request.
 	 */
-	key: string;
+	get key(): string;
+	set key(value: string | null | undefined);
 	/**
 	 * Whether to fetch options without a query after initialization.
 	 */

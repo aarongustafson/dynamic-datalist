@@ -10,28 +10,60 @@
 					"kind": "class",
 					"description": "Web component that enables you to dynamically update a field’s `datalist` with values retrieved from a URL as the user types",
 					"name": "DynamicDatalistElement",
-					"members": [],
+					"members": [
+						{
+							"kind": "field",
+							"name": "endpoint",
+							"attribute": "endpoint",
+							"type": { "text": "string | null" },
+							"description": "Request endpoint. Setting null or undefined removes the attribute and cancels pending work."
+						},
+						{
+							"kind": "field",
+							"name": "method",
+							"attribute": "method",
+							"type": { "text": "string" },
+							"default": "\"get\"",
+							"description": "Request method; get or post, case-insensitive. Unsupported values warn and use GET. Null or undefined removes the attribute."
+						},
+						{
+							"kind": "field",
+							"name": "key",
+							"attribute": "key",
+							"type": { "text": "string" },
+							"default": "\"query\"",
+							"description": "Query parameter or JSON property name. Null or undefined removes the attribute."
+						},
+						{
+							"kind": "field",
+							"name": "bootstrap",
+							"attribute": "bootstrap",
+							"type": { "text": "boolean" },
+							"default": "false",
+							"description": "Fetch without a query after setup unless a ready listener has queued a query. Sampled at connection; later changes do not fetch until reconnection."
+						}
+					],
 					"events": [
 						{
 							"name": "dynamic-datalist:ready",
 							"type": {
-								"text": "CustomEvent"
+								"text": "CustomEvent<{ input: HTMLInputElement; datalist: HTMLDataListElement }>"
 							},
-							"description": "Fired when the component is initialized"
+							"description": "Once per successful connection, after native list association and listener setup, before optional bootstrap fetching. Dispatched on the host; bubbles, composed and cancelable are false."
 						},
 						{
 							"name": "dynamic-datalist:update",
 							"type": {
-								"text": "CustomEvent"
+								"text": "CustomEvent<{ input: HTMLInputElement; datalist: HTMLDataListElement; options: string[] }>"
 							},
-							"description": "Fired when the datalist is updated with new options"
+							"description": "After each current successful response replaces native options, including empty/unchanged results, and synchronously when endpoint, method or key changes after setup. Configuration notifications carry a current native-options snapshot but do not fetch. Dispatched on the host; bubbles, composed and cancelable are false."
 						},
 						{
 							"name": "dynamic-datalist:error",
 							"type": {
-								"text": "CustomEvent"
+								"text": "CustomEvent<{ input: HTMLInputElement; datalist: HTMLDataListElement; error: unknown }>"
 							},
-							"description": "Fired when an error occurs fetching options"
+							"description": "Once per current failed request, including HTTP, JSON or options-shape errors. Preserves native values/options. Superseded or disconnected work is silent. Dispatched on the host; bubbles, composed and cancelable are false."
 						}
 					],
 					"attributes": [
@@ -85,6 +117,52 @@
 					"declaration": {
 						"name": "DynamicDatalistElement",
 						"module": "dynamic-datalist.js"
+					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "index.js",
+			"description": "Class-only import; does not register a custom element.",
+			"exports": [
+				{
+					"kind": "js",
+					"name": "DynamicDatalistElement",
+					"declaration": {
+						"name": "DynamicDatalistElement",
+						"module": "dynamic-datalist.js"
+					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "define.js",
+			"description": "Calls the guarded registration helper on import.",
+			"declarations": [
+				{
+					"kind": "function",
+					"name": "defineDynamicDatalist",
+					"description": "Returns false without a browser registry; otherwise registers if needed and returns true.",
+					"parameters": [
+						{
+							"name": "tagName",
+							"type": { "text": "string" },
+							"default": "\"dynamic-datalist\"",
+							"optional": true
+						}
+					],
+					"return": { "type": { "text": "boolean" } }
+				}
+			],
+			"exports": [
+				{
+					"kind": "js",
+					"name": "defineDynamicDatalist",
+					"declaration": {
+						"name": "defineDynamicDatalist",
+						"module": "define.js"
 					}
 				}
 			]

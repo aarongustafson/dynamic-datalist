@@ -10,6 +10,12 @@ function browserJob() {
 		.split(new RegExp('^' + job[1] + '\\S', 'm'))[0];
 }
 
+it('runs validation for stacked pull requests as well as main targets', () => {
+	const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+	expect(workflow).toMatch(/^\s+pull_request:/m);
+	expect(workflow).not.toMatch(/pull_request:\s*\n\s+branches:/);
+});
+
 it('matches the CI browser image to all locked Playwright packages', () => {
 	const image = browserJob().match(
 		/image: mcr\.microsoft\.com\/playwright:v([\d.]+)-noble\b/,

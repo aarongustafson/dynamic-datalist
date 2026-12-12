@@ -4,7 +4,6 @@ on:
     push:
         branches: [main]
     pull_request:
-        branches: [main]
 
 permissions:
     contents: read
@@ -34,6 +33,9 @@ jobs:
 
             - name: Run tests
               run: npm run test:run
+
+            - name: Check declarations
+              run: npm run test:types
 
             - name: Generate coverage report
               run: npm run test:coverage

@@ -28,10 +28,11 @@
 			"import": "./index.js"
 		},
 		"./dynamic-datalist.js": {
-			"import": "./dynamic-datalist.js",
-			"types": "./dynamic-datalist.d.ts"
+			"types": "./dynamic-datalist.d.ts",
+			"import": "./dynamic-datalist.js"
 		},
 		"./define.js": {
+			"types": "./define.d.ts",
 			"import": "./define.js"
 		},
 		"./custom-elements.json": "./custom-elements.json"
@@ -40,6 +41,7 @@
 		"dynamic-datalist.js",
 		"dynamic-datalist.d.ts",
 		"define.js",
+		"define.d.ts",
 		"index.js",
 		"custom-elements.json",
 		"README.md",
@@ -52,6 +54,7 @@
 		"test": "vitest",
 		"test:ui": "vitest --ui",
 		"test:run": "vitest run",
+		"test:types": "tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext test/types.ts && tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext test/types-registration.ts",
 		"test:coverage": "vitest run --coverage",
 		"test:browser": "playwright test --workers=1",
 		"lint": "npm run demo:check && npm run lint:eslint && npm run lint:prettier",
@@ -77,6 +80,7 @@
 		"happy-dom": "^21.0.4",
 		"microlighter": "2.2.0",
 		"prettier": "^3.9.9",
+		"typescript": "7.0.2",
 		"vitest": "^5.0.5"
 	},
 	"publishConfig": {
