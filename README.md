@@ -162,7 +162,7 @@ Your endpoint should return JSON in this format:
 }
 ```
 
-## Attributes
+## Attributes and properties
 
 | Attribute   | Type      | Default    | Description                                        |
 | ----------- | --------- | ---------- | -------------------------------------------------- |
@@ -171,15 +171,42 @@ Your endpoint should return JSON in this format:
 | `key`       | `string`  | `"query"`  | Variable name for the query parameter              |
 | `bootstrap` | `boolean` | `false`    | Fetch options without a query after initialization |
 
+Each attribute has a matching reflected property with the same name.
+`endpoint` returns `null` when absent; `method` and `key` return their defaults
+when absent or empty. Setting these three string properties to `null` or
+`undefined` removes the attribute. `bootstrap` uses boolean presence semantics.
+Unsupported methods warn and use GET.
+
+After setup, changing `endpoint`, `method`, or `key` cancels pending work and
+emits an `update` notification with the current options. It doesn’t fetch until
+the next query. `bootstrap` is sampled at connection time; changing it later
+doesn’t fetch until the component reconnects.
+
+Queries use `keyup` events with a 250 ms debounce. A newer query, clearing the
+field, or selecting an existing option cancels pending work when observed on
+`keyup`. Changing request configuration or disconnecting also cancels pending
+work. Superseded responses and failures can’t replace suggestions or emit stale
+events, even when a fetch implementation ignores cancellation. Reconnection
+finds the current input and associates its native list again without replacing
+either node or changing the input’s value.
+
 ## Events
 
 The component fires custom events that you can listen to:
 
-| Event                     | Description                         | Detail                         |
-| ------------------------- | ----------------------------------- | ------------------------------ |
-| `dynamic-datalist:ready`  | Fired when component is initialized | `{ input, datalist }`          |
-| `dynamic-datalist:update` | Fired when datalist is updated      | `{ input, datalist, options }` |
-| `dynamic-datalist:error`  | Fired when an error occurs          | `{ input, datalist, error }`   |
+| Event                     | Description                                                                                                 | Detail                         |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `dynamic-datalist:ready`  | Once per successful connection, after native list association and listener setup, before bootstrap fetching | `{ input, datalist }`          |
+| `dynamic-datalist:update` | After a current successful response, or a request-configuration change after setup                          | `{ input, datalist, options }` |
+| `dynamic-datalist:error`  | After a current request fails, including malformed JSON or a response without an array of strings           | `{ input, datalist, error }`   |
+
+Listen on the component itself: these events don’t bubble, cross shadow
+boundaries, or support cancellation. `input` and `datalist` are the actual
+native nodes. `options` is an array snapshot, including for configuration
+notifications; successful empty or unchanged results still emit `update`.
+The caught `error` is typed as `unknown`, so narrow it before reading properties.
+Failures leave entered text and existing suggestions intact. Aborted or
+superseded work doesn’t emit `error`.
 
 ### Example Event Handling
 

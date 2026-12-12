@@ -75,25 +75,21 @@ export class DynamicDatalistElement extends HTMLElement {
 	}
 
 	attributeChangedCallback(name, oldValue, newValue) {
-		// If the attribute changes, you may want to re-validate or re-initialize
 		if (oldValue === newValue) return;
-
-		switch (name) {
-			case 'endpoint':
-			case 'method':
-			case 'key':
-				// Optionally, re-validate or re-initialize if needed
-				// For now, just emit an update event if the component is initialized
-				if (this.__$input && this.__$datalist) {
-					this.__emitEvent('update', {});
-				}
-				break;
+		this.__cancelPending();
+		if (this.__initialized) {
+			this.__emitEvent('update', {
+				options: Array.from(this.__$datalist.options, (o) => o.value),
+			});
 		}
 	}
 
 	connectedCallback() {
 		const connection = Symbol();
 		this.__connection = connection;
+		this.__initialized = false;
+		this.__$input = undefined;
+		this.__$datalist = undefined;
 
 		// Upgrade properties that may have been set before the element was defined
 		this._upgradeProperty('endpoint');
@@ -123,6 +119,8 @@ export class DynamicDatalistElement extends HTMLElement {
 
 	disconnectedCallback() {
 		this.__connection = undefined;
+		this.__initialized = false;
+		this.__cancelPending();
 
 		if (this.__animationFrameId !== undefined) {
 			cancelAnimationFrame(this.__animationFrameId);
@@ -215,6 +213,7 @@ export class DynamicDatalistElement extends HTMLElement {
 	}
 
 	__createOrFindDatalist(shouldBootstrap) {
+		const connection = this.__connection;
 		// Only query if we don't already have a reference
 		if (!this.__$input) {
 			this.__$input = this.querySelector('input');
@@ -223,7 +222,7 @@ export class DynamicDatalistElement extends HTMLElement {
 		// Only add or update the list attribute on the input, never replace the input element
 		this.__animationFrameId = requestAnimationFrame(() => {
 			this.__animationFrameId = undefined;
-			if (!this.__$input) return;
+			if (this.__connection !== connection || !this.__$input) return;
 			const listId = this.__$input.getAttribute('list');
 			let datalist = null;
 			// 1. If the input has a list assigned and you find it, use that and end
@@ -256,7 +255,10 @@ export class DynamicDatalistElement extends HTMLElement {
 				this.__$datalist = datalist;
 			}
 
-			if (shouldBootstrap) {
+			this.__addObservers();
+			this.__initialized = true;
+			this.__emitEvent('ready');
+			if (shouldBootstrap && this.__connection === connection) {
 				this.__fetchOptions();
 			}
 		});
@@ -292,6 +294,16 @@ export class DynamicDatalistElement extends HTMLElement {
 	}
 
 	async __fetchOptions(query) {
+		if (!this.isConnected || !this.__initialized) return;
+		if (!this.__validateAttributes()) return;
+		this.__cancelPending();
+		const controller = new AbortController();
+		this.__requestController = controller;
+		const connection = this.__connection;
+		const isCurrent = () =>
+			this.__connection === connection &&
+			this.__requestController === controller &&
+			this.isConnected;
 		const method = this.method.toLowerCase();
 		const hasQuery = query !== undefined;
 		const payload = hasQuery ? { [this.key]: query } : undefined;
@@ -302,6 +314,7 @@ export class DynamicDatalistElement extends HTMLElement {
 			if (method === 'post') {
 				const requestOptions = {
 					method: 'POST',
+					signal: controller.signal,
 					headers: {
 						'Content-Type': 'application/json',
 					},
@@ -314,25 +327,45 @@ export class DynamicDatalistElement extends HTMLElement {
 				const url = hasQuery
 					? `${this.endpoint}?${new URLSearchParams(payload).toString()}`
 					: this.endpoint;
-				response = await fetch(url);
+				response = await fetch(url, { signal: controller.signal });
 			}
 
+			if (!isCurrent()) return;
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
 
 			const data = await response.json();
-
-			if (data.options && Array.isArray(data.options)) {
-				this.__updateDatalist(data.options);
-				this.__emitEvent('update', { options: data.options });
+			if (!isCurrent()) return;
+			if (
+				!data ||
+				!Array.isArray(data.options) ||
+				!data.options.every((option) => typeof option === 'string')
+			) {
+				throw new TypeError('Expected an options array of strings');
 			}
+			const options = [...data.options];
+			this.__updateDatalist(options);
+			this.__emitEvent('update', { options });
 		} catch (error) {
+			if (!isCurrent()) return;
 			DynamicDatalistElement.__warn(
-				`Failed to fetch options: ${error.message}`,
+				`Failed to fetch options: ${error instanceof Error ? error.message : String(error)}`,
 			);
 			this.__emitEvent('error', { error });
+		} finally {
+			if (this.__requestController === controller) {
+				this.__requestController = undefined;
+			}
 		}
+	}
+
+	__cancelPending() {
+		clearTimeout(this.__debounceTimer);
+		this.__debounceTimer = undefined;
+		const controller = this.__requestController;
+		this.__requestController = undefined;
+		controller?.abort();
 	}
 
 	__updateDatalist(options) {
@@ -363,27 +396,23 @@ export class DynamicDatalistElement extends HTMLElement {
 
 	__handleKeyup(e) {
 		const key = e.which || e.keyCode;
+		const value = this.__$input.value;
+		if (!value || this.__valueMatchesOption(value)) {
+			this.__cancelPending();
+			return;
+		}
 
 		// Ignore arrow keys, tab, and enter
 		if (key === 38 || key === 40 || key === 9 || key === 13) {
 			return;
 		}
 
-		const value = this.__$input.value;
-
-		// Selecting an existing option (via mouse or keyboard) should not re-fetch
-		if (this.__valueMatchesOption(value)) {
-			clearTimeout(this.__debounceTimer);
-			return;
-		}
+		this.__cancelPending();
 
 		// Debounce fetch calls
-		clearTimeout(this.__debounceTimer);
-		if (value) {
-			this.__debounceTimer = setTimeout(() => {
-				this.__fetchOptions(value);
-			}, 250);
-		}
+		this.__debounceTimer = setTimeout(() => {
+			this.__fetchOptions(value);
+		}, 250);
 	}
 
 	__addObservers() {
@@ -399,7 +428,5 @@ export class DynamicDatalistElement extends HTMLElement {
 		}
 
 		this.__createOrFindDatalist(shouldBootstrap);
-		this.__addObservers();
-		this.__emitEvent('ready');
 	}
 }

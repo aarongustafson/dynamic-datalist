@@ -20,6 +20,7 @@ describe('DynamicDatalistElement', () => {
 	});
 
 	afterEach(() => {
+		vi.useRealTimers();
 		// Only remove if still in document
 		if (element.parentNode === document.body) {
 			document.body.removeChild(element);
@@ -31,6 +32,185 @@ describe('DynamicDatalistElement', () => {
 			DynamicDatalistElement,
 		);
 	});
+
+	it('makes the associated native list available inside ready', async () => {
+		element.remove();
+		const ready = new Promise((resolve) =>
+			element.addEventListener('dynamic-datalist:ready', resolve, {
+				once: true,
+			}),
+		);
+		document.body.appendChild(element);
+		const event = await ready;
+		expect(event.detail.input).toBe(input);
+		expect(event.detail.datalist).toBeInstanceOf(HTMLDataListElement);
+		expect(input.list).toBe(event.detail.datalist);
+		expect(event.detail.datalist.isConnected).toBe(true);
+		expect(event.bubbles).toBe(false);
+		expect(event.composed).toBe(false);
+		expect(event.cancelable).toBe(false);
+	});
+
+	it('includes a current options snapshot in configuration updates', async () => {
+		await new Promise(requestAnimationFrame);
+		const option = document.createElement('option');
+		option.value = 'Authored choice';
+		input.list.replaceChildren(option);
+		const handler = vi.fn();
+		element.addEventListener('dynamic-datalist:update', handler);
+		element.key = 'term';
+		expect(handler).toHaveBeenCalledOnce();
+		const { detail } = handler.mock.calls[0][0];
+		expect(detail.options).toEqual(['Authored choice']);
+		detail.options.push('Not a native option');
+		expect(input.list.options).toHaveLength(1);
+	});
+
+	it.each([
+		'disconnect',
+		'configuration',
+		'empty',
+		'selection',
+		'enter-selection',
+	])('cancels queued query work on %s', async (action) => {
+		await new Promise(requestAnimationFrame);
+		vi.useFakeTimers();
+		const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue({
+			ok: true,
+			json: async () => ({ options: [] }),
+		});
+		const option = document.createElement('option');
+		option.value = 'Existing choice';
+		input.list.appendChild(option);
+		input.value = 'Old query';
+		input.dispatchEvent(new KeyboardEvent('keyup'));
+		if (action === 'disconnect') element.remove();
+		if (action === 'configuration') element.endpoint = '/api/new';
+		if (action === 'empty' || action.endsWith('selection')) {
+			input.value = action === 'empty' ? '' : 'Existing choice';
+			input.dispatchEvent(
+				new KeyboardEvent('keyup', {
+					keyCode: action === 'enter-selection' ? 13 : 65,
+				}),
+			);
+		}
+		await vi.advanceTimersByTimeAsync(300);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it.each(['response', 'json', 'error'])(
+		'ignores a stale %s as soon as a newer query is typed',
+		async (stage) => {
+			await new Promise(requestAnimationFrame);
+			vi.useFakeTimers();
+			let settle;
+			const pending = new Promise((resolve, reject) => {
+				settle = stage === 'error' ? reject : resolve;
+			});
+			const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue({
+				ok: true,
+				json: async () => ({ options: ['New result'] }),
+			});
+			if (stage === 'json') {
+				fetchSpy.mockResolvedValueOnce({
+					ok: true,
+					json: () => pending,
+				});
+			} else {
+				fetchSpy.mockReturnValueOnce(pending);
+			}
+			const update = vi.fn();
+			const error = vi.fn();
+			element.addEventListener('dynamic-datalist:update', update);
+			element.addEventListener('dynamic-datalist:error', error);
+			input.value = 'old';
+			input.dispatchEvent(new KeyboardEvent('keyup'));
+			await vi.advanceTimersByTimeAsync(250);
+			const signal = fetchSpy.mock.calls[0][1]?.signal;
+			input.value = 'new';
+			input.dispatchEvent(new KeyboardEvent('keyup'));
+			settle(
+				stage === 'error'
+					? new Error('Superseded failure')
+					: stage === 'json'
+						? { options: ['Stale result'] }
+						: {
+								ok: true,
+								json: async () => ({
+									options: ['Stale result'],
+								}),
+							},
+			);
+			await vi.advanceTimersByTimeAsync(0);
+			expect(update).not.toHaveBeenCalled();
+			expect(error).not.toHaveBeenCalled();
+			expect(signal?.aborted).toBe(true);
+			await vi.advanceTimersByTimeAsync(250);
+			expect(update).toHaveBeenCalledOnce();
+			expect([...input.list.options].map((o) => o.value)).toEqual([
+				'New result',
+			]);
+		},
+	);
+
+	it('ignores old JSON after reconnecting with a different input', async () => {
+		await new Promise(requestAnimationFrame);
+		vi.useFakeTimers();
+		let resolveJSON;
+		vi.spyOn(global, 'fetch').mockResolvedValue({
+			ok: true,
+			json: () =>
+				new Promise((resolve) => {
+					resolveJSON = resolve;
+				}),
+		});
+		input.value = 'old';
+		input.dispatchEvent(new KeyboardEvent('keyup'));
+		await vi.advanceTimersByTimeAsync(250);
+		element.remove();
+		const replacement = document.createElement('input');
+		element.replaceChildren(replacement);
+		vi.useRealTimers();
+		const ready = new Promise((resolve) =>
+			element.addEventListener('dynamic-datalist:ready', resolve, {
+				once: true,
+			}),
+		);
+		document.body.appendChild(element);
+		await ready;
+		await new Promise(requestAnimationFrame);
+		resolveJSON({ options: ['Stale result'] });
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(element.__$input).toBe(replacement);
+		expect(replacement.list).toBeInstanceOf(HTMLDataListElement);
+		expect(replacement.list.options).toHaveLength(0);
+	});
+
+	it.each([{}, { options: 'invalid' }, { options: [42] }])(
+		'reports an invalid options response without replacing native choices: %j',
+		async (data) => {
+			await new Promise(requestAnimationFrame);
+			vi.useFakeTimers();
+			const option = document.createElement('option');
+			option.value = 'Keep me';
+			input.list.appendChild(option);
+			vi.spyOn(global, 'fetch').mockResolvedValue({
+				ok: true,
+				json: async () => data,
+			});
+			const error = vi.fn();
+			element.addEventListener('dynamic-datalist:error', error);
+			input.value = 'query';
+			input.dispatchEvent(new KeyboardEvent('keyup'));
+			await vi.advanceTimersByTimeAsync(250);
+			expect(error).toHaveBeenCalledOnce();
+			expect(error.mock.calls[0][0].detail.error).toBeInstanceOf(
+				TypeError,
+			);
+			expect(input.list.options[0].value).toBe('Keep me');
+		},
+	);
 
 	it('should create an instance', () => {
 		expect(element).toBeInstanceOf(DynamicDatalistElement);
@@ -148,7 +328,9 @@ describe('DynamicDatalistElement', () => {
 		const updateEvent = await updatePromise;
 
 		expect(fetchSpy).toHaveBeenCalledOnce();
-		expect(fetchSpy).toHaveBeenCalledWith('/api/bootstrap');
+		expect(fetchSpy).toHaveBeenCalledWith('/api/bootstrap', {
+			signal: expect.any(AbortSignal),
+		});
 		expect(Array.from(datalist.options, (option) => option.value)).toEqual([
 			'Bootstrap option 1',
 			'Bootstrap option 2',
@@ -184,6 +366,7 @@ describe('DynamicDatalistElement', () => {
 		expect(fetchSpy).toHaveBeenCalledOnce();
 		expect(fetchSpy).toHaveBeenCalledWith('/api/bootstrap', {
 			method: 'POST',
+			signal: expect.any(AbortSignal),
 			headers: { 'Content-Type': 'application/json' },
 		});
 	});
@@ -310,7 +493,9 @@ describe('DynamicDatalistElement', () => {
 		await Promise.resolve();
 		await new Promise(requestAnimationFrame);
 
-		expect(fetchSpy).toHaveBeenCalledWith('/api/test?query=test');
+		expect(fetchSpy).toHaveBeenCalledWith('/api/test?query=test', {
+			signal: expect.any(AbortSignal),
+		});
 		fetchSpy.mockRestore();
 	}, 15000);
 
@@ -345,6 +530,7 @@ describe('DynamicDatalistElement', () => {
 
 		expect(fetchSpy).toHaveBeenCalledWith('/api/test', {
 			method: 'POST',
+			signal: expect.any(AbortSignal),
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ query: 'test' }),
 		});
