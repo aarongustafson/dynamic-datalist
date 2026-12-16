@@ -35,7 +35,8 @@
 			"types": "./define.d.ts",
 			"import": "./define.js"
 		},
-		"./custom-elements.json": "./custom-elements.json"
+		"./custom-elements.json": "./custom-elements.json",
+		"./examples/catalog.json": "./examples/catalog.json"
 	},
 	"files": [
 		"dynamic-datalist.js",
@@ -45,7 +46,22 @@
 		"index.js",
 		"custom-elements.json",
 		"README.md",
-		"LICENSE"
+		"LICENSE",
+		"examples/catalog.json",
+		"examples/assets/mock-api.js",
+		"examples/assets/responses.js",
+		"examples/basic-get/behavior.js",
+		"examples/bootstrap/behavior.js",
+		"examples/post-request/behavior.js",
+		"examples/custom-key/behavior.js",
+		"examples/existing-datalist/behavior.js",
+		"examples/product-search-example/behavior.js",
+		"examples/user-mentions/behavior.js",
+		"examples/address-autocomplete/behavior.js",
+		"examples/event-handling/behavior.js",
+		"examples/loading-errors/behavior.js",
+		"examples/esm-example/behavior.js",
+		"examples/unpkg-example/behavior.js"
 	],
 	"engines": {
 		"node": ">=22.0.0"
@@ -57,14 +73,17 @@
 		"test:types": "tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext test/types.ts && tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext test/types-registration.ts",
 		"test:coverage": "vitest run --coverage",
 		"test:browser": "playwright test --workers=1",
-		"lint": "npm run demo:check && npm run lint:eslint && npm run lint:prettier",
+		"lint": "npm run demo:check && npm run examples:check && npm run lint:eslint && npm run lint:prettier",
+		"examples:build": "node scripts/build-examples.js",
+		"examples:check": "node scripts/build-examples.js --check",
+		"pages:build": "npm run examples:check && node scripts/build-pages.js",
 		"demo:check": "node scripts/check-demo-shared.js",
 		"format": "npm run format:eslint && npm run format:prettier",
 		"lint:eslint": "eslint .",
 		"format:eslint": "eslint . --fix",
 		"lint:prettier": "prettier \"**/*.{js,ts,html,css,md,json,yml}\" --check --ignore-path .gitignore",
 		"format:prettier": "prettier \"**/*.{js,ts,html,css,md,json,yml}\" --write --ignore-path .gitignore",
-		"version": "node scripts/update-demo-versions.js && git add demo/esm.html",
+		"version": "node scripts/update-demo-versions.js && npm run examples:build -- --stage && git add examples/esm-example/registration.html",
 		"postversion": "git push --follow-tags"
 	},
 	"devDependencies": {
@@ -79,6 +98,7 @@
 		"eslint-config-prettier": "^10.1.8",
 		"happy-dom": "^21.0.4",
 		"microlighter": "2.2.0",
+		"marked": "^17.0.5",
 		"prettier": "^3.9.9",
 		"typescript": "7.0.2",
 		"vitest": "^5.0.5"

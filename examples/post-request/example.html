@@ -1,0 +1,17 @@
+<form action="#">
+	<dynamic-datalist id="example2" endpoint="/api/lookup" method="post">
+		<label for="search2"
+			>Lookup
+			<input
+				type="text"
+				id="search2"
+				name="lookup"
+				placeholder="Type to lookup..."
+			/>
+			<small>Uses POST request to fetch options</small>
+		</label>
+	</dynamic-datalist>
+	<div id="log2" class="log">
+		<strong>Ready:</strong> Type in the field above to see results
+	</div>
+</form>

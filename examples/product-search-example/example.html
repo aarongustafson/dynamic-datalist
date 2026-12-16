@@ -1,0 +1,17 @@
+<form action="#">
+	<dynamic-datalist id="example5" endpoint="/api/products">
+		<label for="product-search"
+			>Search products
+			<input
+				type="search"
+				id="product-search"
+				name="q"
+				placeholder="Search for products..."
+			/>
+		</label>
+	</dynamic-datalist>
+	<button type="submit">Search</button>
+	<div id="log5" class="log">
+		<strong>Ready:</strong> Type to search products
+	</div>
+</form>

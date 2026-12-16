@@ -1,0 +1,18 @@
+{
+	"id": "existing-datalist",
+	"title": "Using Existing Datalist",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Pre-populated Datalist code 5",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L2-L22"] }
+	]
+}

@@ -1,0 +1,24 @@
+{
+	"id": "event-handling",
+	"title": "Event Handling",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Listening to Events code 9", "live": "Live example" },
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L2-L10", "L12-L16"]
+		},
+		{
+			"file": "behavior.js",
+			"language": "javascript",
+			"include": ["L3", "L5-L6", "L8-L32", "L34-L35"]
+		}
+	]
+}

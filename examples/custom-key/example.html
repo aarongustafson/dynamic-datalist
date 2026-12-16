@@ -1,0 +1,22 @@
+<form action="#">
+	<dynamic-datalist
+		id="example3"
+		endpoint="/api/terms"
+		method="post"
+		key="term"
+	>
+		<label for="search3"
+			>Term search
+			<input
+				type="text"
+				id="search3"
+				name="term"
+				placeholder="Type a term..."
+			/>
+			<small>Uses “term” instead of “query” as the parameter name</small>
+		</label>
+	</dynamic-datalist>
+	<div id="log3" class="log">
+		<strong>Ready:</strong> Type in the field above to see results
+	</div>
+</form>

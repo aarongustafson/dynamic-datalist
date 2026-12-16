@@ -1,0 +1,25 @@
+<form action="#">
+	<label for="name"
+		>Name
+		<input type="text" id="name" name="name" required="" />
+	</label>
+
+	<dynamic-datalist id="example7" endpoint="/api/addresses">
+		<label for="address"
+			>Address
+			<input
+				type="text"
+				id="address"
+				name="address"
+				placeholder="Start typing your address..."
+				required=""
+			/>
+			<small>Begin typing an address to see suggestions</small>
+		</label>
+	</dynamic-datalist>
+
+	<button type="submit">Continue</button>
+	<div id="log7" class="log">
+		<strong>Ready:</strong> Type to search addresses
+	</div>
+</form>

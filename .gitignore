@@ -3,3 +3,7 @@ coverage/
 .DS_Store
 playwright-report/
 test-results/
+_site/
+.pages-fixture-*/
+.release-fixture-*/
+.example-fixture-*/

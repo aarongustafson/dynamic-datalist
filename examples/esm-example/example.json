@@ -1,0 +1,21 @@
+{
+	"id": "esm-example",
+	"title": "Initial suggestions",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Initial suggestions code 1", "live": "Live example" },
+	"storybook": false,
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L1-L17"] },
+		{
+			"file": "registration.html",
+			"language": "html",
+			"include": ["L1", "L3-L9"]
+		}
+	]
+}

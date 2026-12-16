@@ -1,0 +1,19 @@
+{
+	"id": "user-mentions",
+	"title": "User Mention/Tag",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "User Mention/Tag code 7", "live": "Live example" },
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L2-L10", "L12-L13"]
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"id": "basic-get",
+	"title": "Basic GET Request",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Default GET Request code 1", "live": "Live example" },
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L2-L10", "L12-L13"]
+		}
+	]
+}

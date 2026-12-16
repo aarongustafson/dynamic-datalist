@@ -1,0 +1,18 @@
+{
+	"id": "loading-errors",
+	"title": "When suggestions can’t load",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "When suggestions can’t load code 10",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L1-L13"] }
+	]
+}

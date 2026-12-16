@@ -1,0 +1,73 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/dynamic-datalist",
+	"component": {
+		"package": "@aarongustafson/dynamic-datalist",
+		"tagName": "dynamic-datalist",
+		"registrationExport": "./define.js"
+	},
+	"styles": ["styles.css"],
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"dynamic-datalist.js",
+		"custom-elements.json"
+	],
+	"assets": [
+		{
+			"file": "assets/mock-api.js",
+			"output": "examples/assets/mock-api.js"
+		},
+		{
+			"file": "assets/responses.js",
+			"output": "examples/assets/responses.js"
+		}
+	],
+	"pages": [
+		{
+			"output": "demo/index.html",
+			"title": "Dynamic `datalist` Web Component Demo",
+			"eyebrow": "Web component / Examples",
+			"introduction": "content/index-introduction.html",
+			"notice": "content/index-notice.html",
+			"registration": "content/register-local.html",
+			"sections": [
+				{ "example": "basic-get/example.json" },
+				{ "example": "bootstrap/example.json" },
+				{ "example": "post-request/example.json" },
+				{ "example": "custom-key/example.json" },
+				{ "example": "existing-datalist/example.json" },
+				{
+					"id": "real-world-examples",
+					"title": "Real-World Examples",
+					"description": "content/real-world-examples-index.html",
+					"examples": [
+						"product-search-example/example.json",
+						"user-mentions/example.json",
+						"address-autocomplete/example.json"
+					]
+				},
+				{ "example": "event-handling/example.json" },
+				{ "example": "loading-errors/example.json" }
+			]
+		},
+		{
+			"output": "demo/esm.html",
+			"title": "dynamic-datalist via esm.sh",
+			"eyebrow": "Web component / esm",
+			"introduction": "content/esm-introduction.html",
+			"notice": "content/esm-notice.html",
+			"registration": "esm-example/registration.html",
+			"sections": [{ "example": "esm-example/example.json" }]
+		},
+		{
+			"output": "demo/unpkg.html",
+			"title": "dynamic-datalist via unpkg",
+			"eyebrow": "Web component / unpkg",
+			"introduction": "content/unpkg-introduction.html",
+			"notice": "content/unpkg-notice.html",
+			"registration": "unpkg-example/registration.html",
+			"sections": [{ "example": "unpkg-example/example.json" }]
+		}
+	]
+}

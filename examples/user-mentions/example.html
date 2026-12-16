@@ -1,0 +1,18 @@
+<form action="#">
+	<dynamic-datalist id="example6" endpoint="/api/users" key="username">
+		<label for="mention"
+			>Mention a user
+			<input
+				type="text"
+				id="mention"
+				name="mention"
+				placeholder="Start typing @..."
+			/>
+			<small>Type @ followed by a name</small>
+		</label>
+	</dynamic-datalist>
+	<button type="submit">Post</button>
+	<div id="log6" class="log">
+		<strong>Ready:</strong> Type to search users
+	</div>
+</form>

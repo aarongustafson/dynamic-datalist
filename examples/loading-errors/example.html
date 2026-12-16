@@ -1,0 +1,16 @@
+<dynamic-datalist id="example10" endpoint="/api/unavailable">
+	<label for="offline-search">Destination</label>
+	<input
+		id="offline-search"
+		name="destination"
+		list="offline-options"
+		aria-describedby="offline-help"
+	/>
+	<small id="offline-help">You can always type your own destination.</small>
+	<datalist id="offline-options">
+		<option>Home</option>
+	</datalist>
+</dynamic-datalist>
+<div id="log10" class="log" role="status">
+	Ready: Type to try an unavailable service.
+</div>
