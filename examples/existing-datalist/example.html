@@ -1,0 +1,26 @@
+<form action="#">
+	<dynamic-datalist id="example4" endpoint="/api/cities">
+		<label for="search4"
+			>City
+			<input
+				type="text"
+				id="search4"
+				name="city"
+				list="cities-list"
+				aria-describedby="city-help"
+				placeholder="Type a city..."
+			/>
+		</label>
+		<small id="city-help"
+			>Pre-populated with New York, Los Angeles, and Chicago</small
+		>
+		<datalist id="cities-list">
+			<option>New York</option>
+			<option>Los Angeles</option>
+			<option>Chicago</option>
+		</datalist>
+	</dynamic-datalist>
+	<div id="log4" class="log">
+		<strong>Ready:</strong> Type in the field above to see results
+	</div>
+</form>

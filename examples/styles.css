@@ -1,0 +1,20 @@
+/* Component-specific examples only. See README.md before adding styles. */
+.log {
+	margin-block: 1rem;
+	padding: 0.75rem;
+	background: Canvas;
+	color: CanvasText;
+	border-left: 4px solid;
+	font-size: 0.9rem;
+	border-radius: 4px;
+}
+
+.log.error {
+	background: #ffebee;
+	color: #4a1010;
+	border-left-color: #a62929;
+}
+
+.log.error strong {
+	color: #c62828;
+}

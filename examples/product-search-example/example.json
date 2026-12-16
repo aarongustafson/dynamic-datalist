@@ -1,0 +1,15 @@
+{
+	"id": "product-search-example",
+	"title": "Product Search",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Product Search code 6", "live": "Live example" },
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L2-L12"] }
+	]
+}

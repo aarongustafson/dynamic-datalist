@@ -1,0 +1,370 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/dynamic-datalist",
+	"component": {
+		"package": "@aarongustafson/dynamic-datalist",
+		"tagName": "dynamic-datalist",
+		"registrationExport": "./define.js",
+		"version": "3.1.0"
+	},
+	"styles": "/* Component-specific examples only. See README.md before adding styles. */\n.log {\n\tmargin-block: 1rem;\n\tpadding: 0.75rem;\n\tbackground: Canvas;\n\tcolor: CanvasText;\n\tborder-left: 4px solid;\n\tfont-size: 0.9rem;\n\tborder-radius: 4px;\n}\n\n.log.error {\n\tbackground: #ffebee;\n\tcolor: #4a1010;\n\tborder-left-color: #a62929;\n}\n\n.log.error strong {\n\tcolor: #c62828;\n}\n",
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"dynamic-datalist.js",
+		"custom-elements.json"
+	],
+	"examples": [
+		{
+			"id": "basic-get",
+			"title": "Basic GET Request",
+			"description": "<p>\n\tWrap a labeled input in\n\t<code>&lt;dynamic-datalist&gt;</code> and set <code>endpoint</code> to your\n\tAPI’s URL.\n</p>\n<p>\n\tUsing <code>endpoint=\"/api/search\"</code> makes a GET request to\n\t<code>/api/search?query=WHAT_THE_USER_TYPED</code>.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Default GET Request code 1",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist id=\"example1\" endpoint=\"/api/search\">\n  <label for=\"search1\"\n    >Search\n    <input\n      type=\"text\"\n      id=\"search1\"\n      name=\"search\"\n      placeholder=\"Type to search...\"\n    />\n  </label>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist id=&quot;example1&quot; endpoint=&quot;/api/search&quot;&gt;</mark>\n  &lt;label for=&quot;search1&quot;\n    &gt;Search\n    &lt;input\n      type=&quot;text&quot;\n      id=&quot;search1&quot;\n      name=&quot;search&quot;\n      placeholder=&quot;Type to search...&quot;\n    /&gt;\n  &lt;/label&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<dynamic-datalist id=\"example1\" endpoint=\"/api/search\">\n\t\t<label for=\"search1\"\n\t\t\t>Search\n\t\t\t<input\n\t\t\t\ttype=\"text\"\n\t\t\t\tid=\"search1\"\n\t\t\t\tname=\"search\"\n\t\t\t\tplaceholder=\"Type to search...\"\n\t\t\t/>\n\t\t\t<small>Start typing to see suggestions</small>\n\t\t</label>\n\t</dynamic-datalist>\n\t<div id=\"log1\" class=\"log\">\n\t\t<strong>Ready:</strong> Type in the field above to see results\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/basic-get/behavior.js"
+		},
+		{
+			"id": "bootstrap",
+			"title": "Bootstrap Options",
+			"description": "<p>\n\tPopulate the datalist when the component loads, without waiting for user\n\tinput.\n</p>\n<p>\n\tAdding <code>bootstrap</code> requests <code>/api/bootstrap</code> without a\n\tquery.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Initial Suggestions code 2",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist id=\"example9\" endpoint=\"/api/bootstrap\" bootstrap=\"\">\n  <label for=\"bootstrap-search\"\n    >Search\n    <input\n      type=\"text\"\n      id=\"bootstrap-search\"\n      name=\"bootstrap-search\"\n      placeholder=\"Choose or type...\"\n    />\n  </label>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist id=&quot;example9&quot; endpoint=&quot;/api/bootstrap&quot; bootstrap=&quot;&quot;&gt;</mark>\n  &lt;label for=&quot;bootstrap-search&quot;\n    &gt;Search\n    &lt;input\n      type=&quot;text&quot;\n      id=&quot;bootstrap-search&quot;\n      name=&quot;bootstrap-search&quot;\n      placeholder=&quot;Choose or type...&quot;\n    /&gt;\n  &lt;/label&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<dynamic-datalist id=\"example9\" endpoint=\"/api/bootstrap\" bootstrap=\"\">\n\t\t<label for=\"bootstrap-search\"\n\t\t\t>Search\n\t\t\t<input\n\t\t\t\ttype=\"text\"\n\t\t\t\tid=\"bootstrap-search\"\n\t\t\t\tname=\"bootstrap-search\"\n\t\t\t\tplaceholder=\"Choose or type...\"\n\t\t\t/>\n\t\t\t<small>Suggestions load automatically</small>\n\t\t</label>\n\t</dynamic-datalist>\n\t<div id=\"log9\" class=\"log\">\n\t\t<strong>Loading:</strong> Waiting for initial suggestions\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/bootstrap/behavior.js"
+		},
+		{
+			"id": "post-request",
+			"title": "POST Request",
+			"description": "<p>Send the search query using a POST request with a JSON body.</p>\n<p>\n\tUsing <code>method=\"post\"</code> makes a POST request with JSON body:\n\t<code>{ \"query\": \"...\" }</code>.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": { "code": "POST Method code 3", "live": "Live example" },
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist id=\"example2\" endpoint=\"/api/lookup\" method=\"post\">\n  <label for=\"search2\"\n    >Lookup\n    <input\n      type=\"text\"\n      id=\"search2\"\n      name=\"lookup\"\n      placeholder=\"Type to lookup...\"\n    />\n  </label>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist id=&quot;example2&quot; endpoint=&quot;/api/lookup&quot; method=&quot;post&quot;&gt;</mark>\n  &lt;label for=&quot;search2&quot;\n    &gt;Lookup\n    &lt;input\n      type=&quot;text&quot;\n      id=&quot;search2&quot;\n      name=&quot;lookup&quot;\n      placeholder=&quot;Type to lookup...&quot;\n    /&gt;\n  &lt;/label&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<dynamic-datalist id=\"example2\" endpoint=\"/api/lookup\" method=\"post\">\n\t\t<label for=\"search2\"\n\t\t\t>Lookup\n\t\t\t<input\n\t\t\t\ttype=\"text\"\n\t\t\t\tid=\"search2\"\n\t\t\t\tname=\"lookup\"\n\t\t\t\tplaceholder=\"Type to lookup...\"\n\t\t\t/>\n\t\t\t<small>Uses POST request to fetch options</small>\n\t\t</label>\n\t</dynamic-datalist>\n\t<div id=\"log2\" class=\"log\">\n\t\t<strong>Ready:</strong> Type in the field above to see results\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/post-request/behavior.js"
+		},
+		{
+			"id": "custom-key",
+			"title": "Custom Variable Name",
+			"description": "<p>Change the variable name used for the query parameter.</p>\n<p>\n\tUsing <code>key=\"term\"</code> sends the query as\n\t<code>/api/search?term=...</code> (GET) or\n\t<code>{ \"term\": \"...\" }</code> (POST).\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Custom Key Attribute code 4",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist\n  id=\"example3\"\n  endpoint=\"/api/terms\"\n  method=\"post\"\n  key=\"term\"\n>\n  <label for=\"search3\"\n    >Term search\n    <input\n      type=\"text\"\n      id=\"search3\"\n      name=\"term\"\n      placeholder=\"Type a term...\"\n    />\n  </label>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist\n  id=&quot;example3&quot;\n  endpoint=&quot;/api/terms&quot;\n  method=&quot;post&quot;\n  key=&quot;term&quot;\n&gt;</mark>\n  &lt;label for=&quot;search3&quot;\n    &gt;Term search\n    &lt;input\n      type=&quot;text&quot;\n      id=&quot;search3&quot;\n      name=&quot;term&quot;\n      placeholder=&quot;Type a term...&quot;\n    /&gt;\n  &lt;/label&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<dynamic-datalist\n\t\tid=\"example3\"\n\t\tendpoint=\"/api/terms\"\n\t\tmethod=\"post\"\n\t\tkey=\"term\"\n\t>\n\t\t<label for=\"search3\"\n\t\t\t>Term search\n\t\t\t<input\n\t\t\t\ttype=\"text\"\n\t\t\t\tid=\"search3\"\n\t\t\t\tname=\"term\"\n\t\t\t\tplaceholder=\"Type a term...\"\n\t\t\t/>\n\t\t\t<small>Uses “term” instead of “query” as the parameter name</small>\n\t\t</label>\n\t</dynamic-datalist>\n\t<div id=\"log3\" class=\"log\">\n\t\t<strong>Ready:</strong> Type in the field above to see results\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/custom-key/behavior.js"
+		},
+		{
+			"id": "existing-datalist",
+			"title": "Using Existing Datalist",
+			"description": "<p>Enhance existing datalist elements with dynamic fetching.</p>\n<p>\n\tWhen the input already has a datalist, the component will reuse that list\n\tand replace its options after a successful response. Initial options remain\n\tavailable without JavaScript or before the first successful response. A\n\tfailed request keeps the current options.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Pre-populated Datalist code 5",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist id=\"example4\" endpoint=\"/api/cities\">\n  <label for=\"search4\"\n    >City\n    <input\n      type=\"text\"\n      id=\"search4\"\n      name=\"city\"\n      list=\"cities-list\"\n      aria-describedby=\"city-help\"\n      placeholder=\"Type a city...\"\n    />\n  </label>\n  <small id=\"city-help\"\n    >Pre-populated with New York, Los Angeles, and Chicago</small\n  >\n  <datalist id=\"cities-list\">\n    <option>New York</option>\n    <option>Los Angeles</option>\n    <option>Chicago</option>\n  </datalist>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist id=&quot;example4&quot; endpoint=&quot;/api/cities&quot;&gt;</mark>\n  &lt;label for=&quot;search4&quot;\n    &gt;City\n    &lt;input\n      type=&quot;text&quot;\n      id=&quot;search4&quot;\n      name=&quot;city&quot;\n      list=&quot;cities-list&quot;\n      aria-describedby=&quot;city-help&quot;\n      placeholder=&quot;Type a city...&quot;\n    /&gt;\n  &lt;/label&gt;\n  &lt;small id=&quot;city-help&quot;\n    &gt;Pre-populated with New York, Los Angeles, and Chicago&lt;/small\n  &gt;\n  &lt;datalist id=&quot;cities-list&quot;&gt;\n    &lt;option&gt;New York&lt;/option&gt;\n    &lt;option&gt;Los Angeles&lt;/option&gt;\n    &lt;option&gt;Chicago&lt;/option&gt;\n  &lt;/datalist&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<dynamic-datalist id=\"example4\" endpoint=\"/api/cities\">\n\t\t<label for=\"search4\"\n\t\t\t>City\n\t\t\t<input\n\t\t\t\ttype=\"text\"\n\t\t\t\tid=\"search4\"\n\t\t\t\tname=\"city\"\n\t\t\t\tlist=\"cities-list\"\n\t\t\t\taria-describedby=\"city-help\"\n\t\t\t\tplaceholder=\"Type a city...\"\n\t\t\t/>\n\t\t</label>\n\t\t<small id=\"city-help\"\n\t\t\t>Pre-populated with New York, Los Angeles, and Chicago</small\n\t\t>\n\t\t<datalist id=\"cities-list\">\n\t\t\t<option>New York</option>\n\t\t\t<option>Los Angeles</option>\n\t\t\t<option>Chicago</option>\n\t\t</datalist>\n\t</dynamic-datalist>\n\t<div id=\"log4\" class=\"log\">\n\t\t<strong>Ready:</strong> Type in the field above to see results\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/existing-datalist/behavior.js"
+		},
+		{
+			"id": "product-search-example",
+			"title": "Product Search",
+			"description": "<p>A typical e-commerce product search with autocomplete suggestions.</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Product Search code 6",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist id=\"example5\" endpoint=\"/api/products\">\n  <label for=\"product-search\"\n    >Search products\n    <input\n      type=\"search\"\n      id=\"product-search\"\n      name=\"q\"\n      placeholder=\"Search for products...\"\n    />\n  </label>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist id=&quot;example5&quot; endpoint=&quot;/api/products&quot;&gt;</mark>\n  &lt;label for=&quot;product-search&quot;\n    &gt;Search products\n    &lt;input\n      type=&quot;search&quot;\n      id=&quot;product-search&quot;\n      name=&quot;q&quot;\n      placeholder=&quot;Search for products...&quot;\n    /&gt;\n  &lt;/label&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<dynamic-datalist id=\"example5\" endpoint=\"/api/products\">\n\t\t<label for=\"product-search\"\n\t\t\t>Search products\n\t\t\t<input\n\t\t\t\ttype=\"search\"\n\t\t\t\tid=\"product-search\"\n\t\t\t\tname=\"q\"\n\t\t\t\tplaceholder=\"Search for products...\"\n\t\t\t/>\n\t\t</label>\n\t</dynamic-datalist>\n\t<button type=\"submit\">Search</button>\n\t<div id=\"log5\" class=\"log\">\n\t\t<strong>Ready:</strong> Type to search products\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/product-search-example/behavior.js"
+		},
+		{
+			"id": "user-mentions",
+			"title": "User Mention/Tag",
+			"description": "<p>\n\tFetch username suggestions as you type. The mock API accepts a name with or\n\twithout a leading <code>@</code>; the component doesn’t wait for a special\n\tcharacter.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "User Mention/Tag code 7",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist id=\"example6\" endpoint=\"/api/users\" key=\"username\">\n  <label for=\"mention\"\n    >Mention a user\n    <input\n      type=\"text\"\n      id=\"mention\"\n      name=\"mention\"\n      placeholder=\"Start typing @...\"\n    />\n  </label>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist id=&quot;example6&quot; endpoint=&quot;/api/users&quot; key=&quot;username&quot;&gt;</mark>\n  &lt;label for=&quot;mention&quot;\n    &gt;Mention a user\n    &lt;input\n      type=&quot;text&quot;\n      id=&quot;mention&quot;\n      name=&quot;mention&quot;\n      placeholder=&quot;Start typing @...&quot;\n    /&gt;\n  &lt;/label&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<dynamic-datalist id=\"example6\" endpoint=\"/api/users\" key=\"username\">\n\t\t<label for=\"mention\"\n\t\t\t>Mention a user\n\t\t\t<input\n\t\t\t\ttype=\"text\"\n\t\t\t\tid=\"mention\"\n\t\t\t\tname=\"mention\"\n\t\t\t\tplaceholder=\"Start typing @...\"\n\t\t\t/>\n\t\t\t<small>Type @ followed by a name</small>\n\t\t</label>\n\t</dynamic-datalist>\n\t<button type=\"submit\">Post</button>\n\t<div id=\"log6\" class=\"log\">\n\t\t<strong>Ready:</strong> Type to search users\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/user-mentions/behavior.js"
+		},
+		{
+			"id": "address-autocomplete",
+			"title": "Address Autocomplete",
+			"description": "<p>Address lookup with autocomplete, useful for shipping or location forms.</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Address Autocomplete code 8",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist id=\"example7\" endpoint=\"/api/addresses\">\n  <label for=\"address\"\n    >Address\n    <input\n      type=\"text\"\n      id=\"address\"\n      name=\"address\"\n      placeholder=\"Start typing your address...\"\n      required=\"\"\n    />\n  </label>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist id=&quot;example7&quot; endpoint=&quot;/api/addresses&quot;&gt;</mark>\n  &lt;label for=&quot;address&quot;\n    &gt;Address\n    &lt;input\n      type=&quot;text&quot;\n      id=&quot;address&quot;\n      name=&quot;address&quot;\n      placeholder=&quot;Start typing your address...&quot;\n      required=&quot;&quot;\n    /&gt;\n  &lt;/label&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<label for=\"name\"\n\t\t>Name\n\t\t<input type=\"text\" id=\"name\" name=\"name\" required=\"\" />\n\t</label>\n\n\t<dynamic-datalist id=\"example7\" endpoint=\"/api/addresses\">\n\t\t<label for=\"address\"\n\t\t\t>Address\n\t\t\t<input\n\t\t\t\ttype=\"text\"\n\t\t\t\tid=\"address\"\n\t\t\t\tname=\"address\"\n\t\t\t\tplaceholder=\"Start typing your address...\"\n\t\t\t\trequired=\"\"\n\t\t\t/>\n\t\t\t<small>Begin typing an address to see suggestions</small>\n\t\t</label>\n\t</dynamic-datalist>\n\n\t<button type=\"submit\">Continue</button>\n\t<div id=\"log7\" class=\"log\">\n\t\t<strong>Ready:</strong> Type to search addresses\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/address-autocomplete/behavior.js"
+		},
+		{
+			"id": "event-handling",
+			"title": "Event Handling",
+			"description": "<p>Listen for initialization, updated suggestions, and request errors.</p>\n<p>\n\tThe component fires three custom events:\n\t<code>dynamic-datalist:ready</code>, <code>dynamic-datalist:update</code>,\n\tand <code>dynamic-datalist:error</code>. This demo logs all events in the\n\tvisible log below the field.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Listening to Events code 9",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist id=\"example8\" endpoint=\"/api/search\">\n  <label for=\"search8\"\n    >Search with event logging\n    <input\n      type=\"text\"\n      id=\"search8\"\n      name=\"search\"\n      placeholder=\"Type to trigger events...\"\n    />\n  </label>\n</dynamic-datalist>\n<div id=\"log8\" class=\"log\">\n  <strong>Ready:</strong> Component initialized\n</div>",
+					"marked": "<mark>&lt;dynamic-datalist id=&quot;example8&quot; endpoint=&quot;/api/search&quot;&gt;</mark>\n  &lt;label for=&quot;search8&quot;\n    &gt;Search with event logging\n    &lt;input\n      type=&quot;text&quot;\n      id=&quot;search8&quot;\n      name=&quot;search&quot;\n      placeholder=&quot;Type to trigger events...&quot;\n    /&gt;\n  &lt;/label&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>\n&lt;div id=&quot;log8&quot; class=&quot;log&quot;&gt;\n  &lt;strong&gt;Ready:&lt;/strong&gt; Component initialized\n&lt;/div&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const element = root.querySelector('dynamic-datalist');\n  const log = root.querySelector('.log');\n\n  function ready() {\n    log.textContent = 'Ready: Component initialized';\n    log.className = 'log';\n  }\n\n  function updated(event) {\n    const options = event.detail.options;\n    if (!Array.isArray(options)) return;\n    log.textContent = `Updated: Received ${options.length} option${options.length !== 1 ? 's' : ''}: ${options.slice(0, 3).join(', ')}${options.length > 3 ? ', ...' : ''}`;\n    log.className = 'log';\n  }\n\n  function failed(event) {\n    log.textContent = `Error: ${event.detail.error.message}. You can still type a value; existing suggestions remain available.`;\n    log.className = 'log error';\n  }\n\n  element.addEventListener('dynamic-datalist:ready', ready);\n  element.addEventListener('dynamic-datalist:update', updated);\n  element.addEventListener('dynamic-datalist:error', failed);\n  return () => {\n    element.removeEventListener('dynamic-datalist:ready', ready);\n    element.removeEventListener('dynamic-datalist:update', updated);\n    element.removeEventListener('dynamic-datalist:error', failed);\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const element = root.querySelector('dynamic-datalist');\n  const log = root.querySelector('.log');\n\n  function ready() {\n    log.textContent = 'Ready: Component initialized';\n    log.className = 'log';\n  }\n\n  function updated(event) {\n    const options = event.detail.options;\n    if (!Array.isArray(options)) return;\n    log.textContent = `Updated: Received ${options.length} option${options.length !== 1 ? 's' : ''}: ${options.slice(0, 3).join(', ')}${options.length &gt; 3 ? ', ...' : ''}`;\n    log.className = 'log';\n  }\n\n  function failed(event) {\n    log.textContent = `Error: ${event.detail.error.message}. You can still type a value; existing suggestions remain available.`;\n    log.className = 'log error';\n  }\n\n  element.addEventListener('dynamic-datalist:ready', ready);\n  element.addEventListener('dynamic-datalist:update', updated);\n  element.addEventListener('dynamic-datalist:error', failed);\n  return () =&gt; {\n    element.removeEventListener('dynamic-datalist:ready', ready);\n    element.removeEventListener('dynamic-datalist:update', updated);\n    element.removeEventListener('dynamic-datalist:error', failed);\n  };\n}</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<dynamic-datalist id=\"example8\" endpoint=\"/api/search\">\n\t\t<label for=\"search8\"\n\t\t\t>Search with event logging\n\t\t\t<input\n\t\t\t\ttype=\"text\"\n\t\t\t\tid=\"search8\"\n\t\t\t\tname=\"search\"\n\t\t\t\tplaceholder=\"Type to trigger events...\"\n\t\t\t/>\n\t\t\t<small>Check the event log below as you type</small>\n\t\t</label>\n\t</dynamic-datalist>\n\t<div id=\"log8\" class=\"log\">\n\t\t<strong>Ready:</strong> Component initialized\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "import { installMock } from '../assets/mock-api.js';\n\nexport function mount(root) {\n\tconst release = installMock(root);\n\tconst element = root.querySelector('dynamic-datalist');\n\tconst log = root.querySelector('.log');\n\tif (!element || !log) return release;\n\n\tfunction ready() {\n\t\tlog.textContent = 'Ready: Component initialized';\n\t\tlog.className = 'log';\n\t}\n\n\tfunction updated(event) {\n\t\tconst options = event.detail.options;\n\t\tif (!Array.isArray(options)) return;\n\t\tlog.textContent = `Updated: Received ${options.length} option${options.length !== 1 ? 's' : ''}: ${options.slice(0, 3).join(', ')}${options.length > 3 ? ', ...' : ''}`;\n\t\tlog.className = 'log';\n\t}\n\n\tfunction failed(event) {\n\t\tlog.textContent = `Error: ${event.detail.error.message}. You can still type a value; existing suggestions remain available.`;\n\t\tlog.className = 'log error';\n\t}\n\n\telement.addEventListener('dynamic-datalist:ready', ready);\n\telement.addEventListener('dynamic-datalist:update', updated);\n\telement.addEventListener('dynamic-datalist:error', failed);\n\treturn () => {\n\t\telement.removeEventListener('dynamic-datalist:ready', ready);\n\t\telement.removeEventListener('dynamic-datalist:update', updated);\n\t\telement.removeEventListener('dynamic-datalist:error', failed);\n\t\trelease();\n\t};\n}\n",
+			"behaviorPath": "../examples/event-handling/behavior.js"
+		},
+		{
+			"id": "loading-errors",
+			"title": "When suggestions can’t load",
+			"description": "<p>\n\tThis endpoint deliberately returns an error. Type to try it. Your text and\n\tthe initial suggestion remain available; you don’t have to choose a\n\tsuggestion to continue.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "When suggestions can’t load code 10",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist id=\"example10\" endpoint=\"/api/unavailable\">\n  <label for=\"offline-search\">Destination</label>\n  <input\n    id=\"offline-search\"\n    name=\"destination\"\n    list=\"offline-options\"\n    aria-describedby=\"offline-help\"\n  />\n  <small id=\"offline-help\">You can always type your own destination.</small>\n  <datalist id=\"offline-options\">\n    <option>Home</option>\n  </datalist>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist id=&quot;example10&quot; endpoint=&quot;/api/unavailable&quot;&gt;</mark>\n  &lt;label for=&quot;offline-search&quot;&gt;Destination&lt;/label&gt;\n  &lt;input\n    id=&quot;offline-search&quot;\n    name=&quot;destination&quot;\n    list=&quot;offline-options&quot;\n    aria-describedby=&quot;offline-help&quot;\n  /&gt;\n  &lt;small id=&quot;offline-help&quot;&gt;You can always type your own destination.&lt;/small&gt;\n  &lt;datalist id=&quot;offline-options&quot;&gt;\n    &lt;option&gt;Home&lt;/option&gt;\n  &lt;/datalist&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				}
+			],
+			"html": "<dynamic-datalist id=\"example10\" endpoint=\"/api/unavailable\">\n\t<label for=\"offline-search\">Destination</label>\n\t<input\n\t\tid=\"offline-search\"\n\t\tname=\"destination\"\n\t\tlist=\"offline-options\"\n\t\taria-describedby=\"offline-help\"\n\t/>\n\t<small id=\"offline-help\">You can always type your own destination.</small>\n\t<datalist id=\"offline-options\">\n\t\t<option>Home</option>\n\t</datalist>\n</dynamic-datalist>\n<div id=\"log10\" class=\"log\" role=\"status\">\n\tReady: Type to try an unavailable service.\n</div>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/loading-errors/behavior.js"
+		},
+		{
+			"id": "esm-example",
+			"title": "Initial suggestions",
+			"description": "<p>\n\tThe <code>bootstrap</code> attribute loads suggestions without waiting for\n\ttyping. This page uses mock responses; your application must provide its own\n\tendpoint. Without JavaScript, or if the module fails, you can still enter a\n\tvalue or use the initial suggestion. A failed request keeps the current\n\tsuggestions.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Initial suggestions code 1",
+				"live": "Live example"
+			},
+			"storybook": false,
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist endpoint=\"/api/demo\" bootstrap=\"\">\n  <label for=\"demo-input\">\n    Search\n    <input\n      type=\"text\"\n      id=\"demo-input\"\n      name=\"demo\"\n      list=\"demo-options\"\n      aria-describedby=\"demo-help\"\n      placeholder=\"Type to fetch\"\n    />\n  </label>\n  <small id=\"demo-help\">Choose a suggestion or type your own value.</small>\n  <datalist id=\"demo-options\">\n    <option>Popular option</option>\n  </datalist>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist endpoint=&quot;/api/demo&quot; bootstrap=&quot;&quot;&gt;</mark>\n  &lt;label for=&quot;demo-input&quot;&gt;\n    Search\n    &lt;input\n      type=&quot;text&quot;\n      id=&quot;demo-input&quot;\n      name=&quot;demo&quot;\n      list=&quot;demo-options&quot;\n      aria-describedby=&quot;demo-help&quot;\n      placeholder=&quot;Type to fetch&quot;\n    /&gt;\n  &lt;/label&gt;\n  &lt;small id=&quot;demo-help&quot;&gt;Choose a suggestion or type your own value.&lt;/small&gt;\n  &lt;datalist id=&quot;demo-options&quot;&gt;\n    &lt;option&gt;Popular option&lt;/option&gt;\n  &lt;/datalist&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				},
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n\n  import { DynamicDatalistElement } from 'https://esm.sh/@aarongustafson/dynamic-datalist@3.1.0/dynamic-datalist.js?bundle&target=es2022';\n\n  if (!customElements.get('dynamic-datalist')) {\n    customElements.define('dynamic-datalist', DynamicDatalistElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n\n  import { DynamicDatalistElement } from 'https://esm.sh/@aarongustafson/dynamic-datalist@3.1.0/dynamic-datalist.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('dynamic-datalist')) {\n    customElements.define('dynamic-datalist', DynamicDatalistElement);\n  }\n&lt;/script&gt;</mark>"
+				}
+			],
+			"html": "<dynamic-datalist endpoint=\"/api/demo\" bootstrap=\"\">\n\t<label for=\"demo-input\">\n\t\tSearch\n\t\t<input\n\t\t\ttype=\"text\"\n\t\t\tid=\"demo-input\"\n\t\t\tname=\"demo\"\n\t\t\tlist=\"demo-options\"\n\t\t\taria-describedby=\"demo-help\"\n\t\t\tplaceholder=\"Type to fetch\"\n\t\t/>\n\t</label>\n\t<small id=\"demo-help\">Choose a suggestion or type your own value.</small>\n\t<datalist id=\"demo-options\">\n\t\t<option>Popular option</option>\n\t</datalist>\n</dynamic-datalist>\n<noscript\n\t><p>\n\t\tSuggestions won’t update without JavaScript. You can still type a value\n\t\tor use the initial suggestion.\n\t</p></noscript\n>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/esm-example/behavior.js"
+		},
+		{
+			"id": "unpkg-example",
+			"title": "Initial suggestions",
+			"description": "<p>\n\tThe <code>bootstrap</code> attribute loads suggestions without waiting for\n\ttyping. This page uses mock responses; your application must provide its own\n\tendpoint. Without JavaScript, or if the module fails, you can still enter a\n\tvalue or use the initial suggestion. A failed request keeps the current\n\tsuggestions.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Initial suggestions code 1",
+				"live": "Live example"
+			},
+			"storybook": false,
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<dynamic-datalist endpoint=\"/api/demo\" bootstrap=\"\">\n  <label for=\"demo-input\">\n    Search\n    <input\n      type=\"text\"\n      id=\"demo-input\"\n      name=\"demo\"\n      list=\"demo-options\"\n      aria-describedby=\"demo-help\"\n      placeholder=\"Type to fetch\"\n    />\n  </label>\n  <small id=\"demo-help\">Choose a suggestion or type your own value.</small>\n  <datalist id=\"demo-options\">\n    <option>Popular option</option>\n  </datalist>\n</dynamic-datalist>",
+					"marked": "<mark>&lt;dynamic-datalist endpoint=&quot;/api/demo&quot; bootstrap=&quot;&quot;&gt;</mark>\n  &lt;label for=&quot;demo-input&quot;&gt;\n    Search\n    &lt;input\n      type=&quot;text&quot;\n      id=&quot;demo-input&quot;\n      name=&quot;demo&quot;\n      list=&quot;demo-options&quot;\n      aria-describedby=&quot;demo-help&quot;\n      placeholder=&quot;Type to fetch&quot;\n    /&gt;\n  &lt;/label&gt;\n  &lt;small id=&quot;demo-help&quot;&gt;Choose a suggestion or type your own value.&lt;/small&gt;\n  &lt;datalist id=&quot;demo-options&quot;&gt;\n    &lt;option&gt;Popular option&lt;/option&gt;\n  &lt;/datalist&gt;\n<mark>&lt;/dynamic-datalist&gt;</mark>"
+				},
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n\n  import { defineDynamicDatalist } from 'https://unpkg.com/@aarongustafson/dynamic-datalist@latest/define.js?module';\n\n  defineDynamicDatalist();\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n\n  import { defineDynamicDatalist } from 'https://unpkg.com/@aarongustafson/dynamic-datalist@latest/define.js?module';\n\n  defineDynamicDatalist();\n&lt;/script&gt;</mark>"
+				}
+			],
+			"html": "<dynamic-datalist endpoint=\"/api/demo\" bootstrap=\"\">\n\t<label for=\"demo-input\">\n\t\tSearch\n\t\t<input\n\t\t\ttype=\"text\"\n\t\t\tid=\"demo-input\"\n\t\t\tname=\"demo\"\n\t\t\tlist=\"demo-options\"\n\t\t\taria-describedby=\"demo-help\"\n\t\t\tplaceholder=\"Type to fetch\"\n\t\t/>\n\t</label>\n\t<small id=\"demo-help\">Choose a suggestion or type your own value.</small>\n\t<datalist id=\"demo-options\">\n\t\t<option>Popular option</option>\n\t</datalist>\n</dynamic-datalist>\n<noscript\n\t><p>\n\t\tSuggestions won’t update without JavaScript. You can still type a value\n\t\tor use the initial suggestion.\n\t</p></noscript\n>\n",
+			"styles": "",
+			"behavior": "export { mount } from '../event-handling/behavior.js';\n",
+			"behaviorPath": "../examples/unpkg-example/behavior.js"
+		}
+	],
+	"assets": [
+		{
+			"file": "assets/mock-api.js",
+			"output": "examples/assets/mock-api.js"
+		},
+		{
+			"file": "assets/responses.js",
+			"output": "examples/assets/responses.js"
+		}
+	]
+}

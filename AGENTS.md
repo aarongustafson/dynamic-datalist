@@ -1,5 +1,8 @@
 # Agent instructions
 
+The authored examples now live in [examples/](examples/README.md). Edit those
+sources and rebuild rather than editing generated demo pages or styles.
+
 Read [the demo editing guide](demo/README.md) before changing demos or their tests.
 
 - Shared demo assets and tests come from

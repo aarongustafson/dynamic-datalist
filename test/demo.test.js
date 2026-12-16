@@ -1,13 +1,9 @@
-import {
-	cpSync,
-	mkdirSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
+import { exampleFixture } from './example-fixture.js';
+import { buildExamples } from '../scripts/build-examples.js';
 
 const read = (path) => readFileSync(resolve(path), 'utf8');
 
@@ -26,7 +22,7 @@ describe('shared demo surface contracts', () => {
 		it('keeps the staged version helper and push-with-tags scripts intact', () => {
 			const pkg = JSON.parse(read('package.json'));
 			expect(pkg.scripts.version).toBe(
-				'node scripts/update-demo-versions.js && git add demo/esm.html',
+				'node scripts/update-demo-versions.js && npm run examples:build -- --stage && git add examples/esm-example/registration.html',
 			);
 			expect(pkg.scripts.postversion).toBe('git push --follow-tags');
 			expect(read('demo/esm.html')).toContain(
@@ -34,32 +30,67 @@ describe('shared demo surface contracts', () => {
 			);
 		});
 
-		it('updates the CDN pin in an isolated project fixture without touching the working version', () => {
-			const fixture = resolve(`.release-fixture-${process.pid}`);
+		it('updates prerelease/build CDN pins and stages every output without making a release', async () => {
+			const fixture = await exampleFixture();
 			try {
-				mkdirSync(resolve(fixture, 'scripts'), { recursive: true });
-				mkdirSync(resolve(fixture, 'demo'));
-				cpSync(
-					'scripts/update-demo-versions.js',
-					resolve(fixture, 'scripts/update-demo-versions.mjs'),
-				);
-				cpSync('demo/esm.html', resolve(fixture, 'demo/esm.html'));
+				const pkg = JSON.parse(read('package.json'));
+				pkg.version = '9.8.7-beta.2+build.4';
 				writeFileSync(
 					resolve(fixture, 'package.json'),
-					JSON.stringify({
-						name: '@aarongustafson/dynamic-datalist',
-						version: '9.8.7',
-					}),
+					JSON.stringify(pkg),
 				);
-				const result = spawnSync(
-					process.execPath,
-					['scripts/update-demo-versions.mjs'],
-					{ cwd: fixture, encoding: 'utf8' },
-				);
-				expect(result.status, result.stderr).toBe(0);
 				expect(
-					readFileSync(resolve(fixture, 'demo/esm.html'), 'utf8'),
-				).toContain('dynamic-datalist@9.8.7/dynamic-datalist.js');
+					spawnSync('git', ['init', '--quiet'], { cwd: fixture })
+						.status,
+				).toBe(0);
+				const result = spawnSync('sh', ['-c', pkg.scripts.version], {
+					cwd: fixture,
+					encoding: 'utf8',
+				});
+				expect(result.status, result.stderr).toBe(0);
+				for (const file of [
+					'demo/esm.html',
+					'examples/esm-example/registration.html',
+				])
+					expect(
+						readFileSync(resolve(fixture, file), 'utf8'),
+					).toContain(
+						`dynamic-datalist@${pkg.version}/dynamic-datalist.js`,
+					);
+				const outputs = await buildExamples({
+					cwd: fixture,
+					write: false,
+				});
+				const staged = spawnSync(
+					'git',
+					['diff', '--cached', '--name-only'],
+					{
+						cwd: fixture,
+						encoding: 'utf8',
+					},
+				)
+					.stdout.trim()
+					.split('\n');
+				expect(staged.sort()).toEqual(
+					[
+						...outputs.keys(),
+						'examples/esm-example/registration.html',
+					].sort(),
+				);
+				expect(
+					JSON.parse(
+						readFileSync(
+							resolve(fixture, 'examples/catalog.json'),
+							'utf8',
+						),
+					).component.version,
+				).toBe(pkg.version);
+				expect(
+					spawnSync('git', ['tag'], {
+						cwd: fixture,
+						encoding: 'utf8',
+					}).stdout,
+				).toBe('');
 				expect(read('package.json')).not.toContain('9.8.7');
 			} finally {
 				rmSync(fixture, { recursive: true, force: true });

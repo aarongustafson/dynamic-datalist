@@ -1,0 +1,19 @@
+{
+	"id": "address-autocomplete",
+	"title": "Address Autocomplete",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Address Autocomplete code 8", "live": "Live example" },
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L7-L16", "L18-L19"]
+		}
+	]
+}

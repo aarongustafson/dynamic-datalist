@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
+		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>dynamic-datalist via esm.sh</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
@@ -17,6 +17,7 @@
 				registers it manually. See the <a href="../">README</a> for the
 				API.
 			</p>
+
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/dynamic-datalist/blob/main/README.md"
@@ -69,8 +70,9 @@
 				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
 				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
 			></p>
+			<span id="bootstrap"></span>
 
-			<section class="demo-section" id="bootstrap">
+			<section class="demo-section" id="esm-example">
 				<h2>Initial suggestions</h2>
 				<p>
 					The <code>bootstrap</code> attribute loads suggestions
@@ -80,6 +82,7 @@
 					value or use the initial suggestion. A failed request keeps
 					the current suggestions.
 				</p>
+
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs presentation="linear">
 						<h3 data-demo-tab="code" hidden>Code</h3>
@@ -90,30 +93,39 @@
 							data-label="HTML"
 						>
 							<pre
-								aria-label="Initial suggestions code 1"
 								tabindex="0"
-							><code><mark>&lt;dynamic-datalist endpoint="/api/demo" bootstrap&gt;</mark>
-  &lt;label for="demo-input"&gt;Search&lt;/label&gt;
-  &lt;input id="demo-input" name="demo" list="demo-options" /&gt;
-  &lt;datalist id="demo-options"&gt;
+								aria-label="Initial suggestions code 1"
+								data-language="html"
+							><code><mark>&lt;dynamic-datalist endpoint=&quot;/api/demo&quot; bootstrap=&quot;&quot;&gt;</mark>
+  &lt;label for=&quot;demo-input&quot;&gt;
+    Search
+    &lt;input
+      type=&quot;text&quot;
+      id=&quot;demo-input&quot;
+      name=&quot;demo&quot;
+      list=&quot;demo-options&quot;
+      aria-describedby=&quot;demo-help&quot;
+      placeholder=&quot;Type to fetch&quot;
+    /&gt;
+  &lt;/label&gt;
+  &lt;small id=&quot;demo-help&quot;&gt;Choose a suggestion or type your own value.&lt;/small&gt;
+  &lt;datalist id=&quot;demo-options&quot;&gt;
     &lt;option&gt;Popular option&lt;/option&gt;
   &lt;/datalist&gt;
 <mark>&lt;/dynamic-datalist&gt;</mark>
 
-&lt;script type="module"&gt;
-  <mark>import { DynamicDatalistElement } from 'https://esm.sh/@aarongustafson/dynamic-datalist@3.1.0/dynamic-datalist.js?bundle&amp;target=es2022';
+<mark>&lt;script type=&quot;module&quot;&gt;
+
+  import { DynamicDatalistElement } from 'https://esm.sh/@aarongustafson/dynamic-datalist@3.1.0/dynamic-datalist.js?bundle&amp;target=es2022';
 
   if (!customElements.get('dynamic-datalist')) {
-    customElements.define(
-      'dynamic-datalist',
-      DynamicDatalistElement,
-    );
-  }</mark>
-&lt;/script&gt;</code></pre>
+    customElements.define('dynamic-datalist', DynamicDatalistElement);
+  }
+&lt;/script&gt;</mark></code></pre>
 						</micro-lighter>
 						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
-							<dynamic-datalist endpoint="/api/demo" bootstrap>
+							<dynamic-datalist endpoint="/api/demo" bootstrap="">
 								<label for="demo-input">
 									Search
 									<input
@@ -144,19 +156,24 @@
 					</tabbed-interface>
 				</div>
 			</section>
+			<section class="api-reference">
+				<h2>API Reference</h2>
+				<p>
+					For complete documentation of attributes, events, response
+					format, and browser support, see the
+					<a href="../">README</a>.
+				</p>
+			</section>
 		</main>
 		<footer>
 			<p>
 				Made with ❤️ by
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
-				View the source on
-				<a href="https://github.com/aarongustafson/dynamic-datalist"
-					>GitHub</a
-				>.
 			</p>
 		</footer>
-
 		<script type="module">
+			import './example-behaviors.js';
+
 			import { DynamicDatalistElement } from 'https://esm.sh/@aarongustafson/dynamic-datalist@3.1.0/dynamic-datalist.js?bundle&target=es2022';
 
 			if (!customElements.get('dynamic-datalist')) {
@@ -165,36 +182,8 @@
 					DynamicDatalistElement,
 				);
 			}
-
-			// Mock API for demo
-			const originalFetch = window.fetch;
-			window.fetch = function (url, options) {
-				if (url.includes('/api/demo')) {
-					const params = new URLSearchParams(url.split('?')[1] || '');
-					const query = params.get('query') || 'Popular';
-
-					return new Promise((resolve) => {
-						setTimeout(() => {
-							resolve({
-								ok: true,
-								status: 200,
-								json: () =>
-									Promise.resolve({
-										options: [
-											`${query} - Option 1`,
-											`${query} - Option 2`,
-											`${query} - Option 3`,
-											`${query} Result A`,
-											`${query} Result B`,
-										],
-									}),
-							});
-						}, 100);
-					});
-				}
-				return originalFetch.apply(this, arguments);
-			};
 		</script>
+		<script type="module" src="./example-behaviors.js"></script>
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>
