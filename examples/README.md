@@ -7,7 +7,7 @@ adding it doesn’t activate Storybook or change the component API.
 
 The compiler and Pages builder are exact copies from
 [web-component-starter](https://github.com/aarongustafson/web-component-starter)
-at `345c483`. Fix shared build behavior there rather than forking these scripts.
+at `2acf91d`. Fix shared build behavior there rather than forking these scripts.
 
 ## Make a change
 
@@ -16,6 +16,12 @@ Each example has `example.json`, a complete `example.html`, and prose in
 provides this component’s shell. Edit `styles.css` here, not generated
 `demo/styles.css`. The shared [demo guide](../demo/README.md) still owns common
 layout, code controls, colors, and focus styles.
+
+The shell’s `{{tabsControls}}` placeholder includes the authored controls and
+status from `tabs-controls.html` on pages using Code/Live tabs. Pages default to
+tabs; setting `codeLiveTabs` to `false` omits both the outer tabs and these
+controls. Keep controls in the partial rather than hardcoding them into the
+common shell, so one shell can support either layout.
 
 Live HTML is authored once. `sources[].include` selects 1-based line ranges from
 the same file, leaving unrelated form controls and logs out of displayed code.

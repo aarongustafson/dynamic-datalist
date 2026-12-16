@@ -67,9 +67,10 @@ function installTransport() {
 				request.method === 'POST'
 					? request
 							.text()
-							.then(
-								(body) =>
-									Object.values(JSON.parse(body))[0] || '',
+							.then((body) =>
+								body.length === 0
+									? ''
+									: Object.values(JSON.parse(body))[0] || '',
 							)
 					: Promise.resolve(urlQuery);
 			query.then(

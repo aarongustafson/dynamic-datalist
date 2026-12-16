@@ -4,6 +4,113 @@ import { test, expect } from '@playwright/test';
 import { exampleFixture } from '../example-fixture.js';
 import { buildPages } from '../../scripts/build-pages.js';
 
+test('real POST bootstrap preserves absent and empty bodies through native Request forwarding but rejects nonempty invalid JSON', async ({
+	page,
+}) => {
+	await page.route('**/post-bootstrap-fixture.html', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: '<!doctype html><title>POST bootstrap fixture</title><div id="fixture"><dynamic-datalist endpoint="/api/bootstrap" method="post" bootstrap><label for="post-bootstrap">Search</label><input id="post-bootstrap" list="post-bootstrap-options"><datalist id="post-bootstrap-options"><option>Fallback</option></datalist></dynamic-datalist></div>',
+		}),
+	);
+	await page.goto('/post-bootstrap-fixture.html');
+	const result = await page.evaluate(async () => {
+		const { installMock } = await import(
+			new URL('/examples/assets/mock-api.js', location.href).href
+		);
+		const cleanup = installMock(document.querySelector('#fixture'));
+		const transport = window.fetch;
+		const request = new Request(new URL('/api/bootstrap', location.href), {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+		});
+		const direct = await fetch(request).then((response) => response.json());
+		const unused = !request.bodyUsed;
+		const emptyRequest = new Request(
+			new URL('/api/bootstrap', location.href),
+			{
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: '',
+			},
+		);
+		const empty = await fetch(emptyRequest).then((response) =>
+			response.json(),
+		);
+		const emptyUnused = !emptyRequest.bodyUsed;
+		const failures = [];
+		for (const body of [' \t\n', 'not JSON']) {
+			failures.push(
+				await fetch('/api/bootstrap', { method: 'POST', body }).then(
+					() => 'response',
+					(error) => error.name,
+				),
+			);
+		}
+		window.fetch = (input, init) =>
+			transport(
+				new Request(
+					input instanceof Request
+						? input
+						: new URL(input, location.href),
+					init,
+				),
+			);
+		const forwarded = [];
+		for (const body of [undefined, '']) {
+			forwarded.push(
+				(
+					await fetch('/api/bootstrap', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						...(body === undefined ? {} : { body }),
+					}).then((response) => response.json())
+				).options,
+			);
+		}
+		const errors = [];
+		document
+			.querySelector('dynamic-datalist')
+			.addEventListener('dynamic-datalist:error', (event) => {
+				errors.push(event.detail.error.message);
+			});
+		window.postBootstrapFixture = { cleanup, errors };
+		await import(new URL('/define.js', location.href).href);
+		return {
+			direct: direct.options,
+			unused,
+			empty: empty.options,
+			emptyUnused,
+			forwarded,
+			failures,
+		};
+	});
+	expect(result).toEqual({
+		direct: ['Popular option', 'Featured option', 'Recently used option'],
+		unused: true,
+		empty: ['Popular option', 'Featured option', 'Recently used option'],
+		emptyUnused: true,
+		forwarded: [
+			['Popular option', 'Featured option', 'Recently used option'],
+			['Popular option', 'Featured option', 'Recently used option'],
+		],
+		failures: ['SyntaxError', 'SyntaxError'],
+	});
+	await expect(page.locator('#post-bootstrap-options option')).toHaveText([
+		'Popular option',
+		'Featured option',
+		'Recently used option',
+	]);
+	expect(
+		await page.evaluate(() => {
+			const { cleanup, errors } = window.postBootstrapFixture;
+			cleanup();
+			delete window.postBootstrapFixture;
+			return errors;
+		}),
+	).toEqual([]);
+});
+
 test('native Request bodies, init overrides, and forwarding wrappers preserve queries and abort deferred reads safely', async ({
 	page,
 }) => {

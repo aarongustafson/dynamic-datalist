@@ -97,12 +97,33 @@ it('rejects invalid POST JSON instead of substituting an empty query', async () 
 			),
 		).rejects.toBeInstanceOf(SyntaxError);
 		await expect(
-			fetch('/api/lookup', { method: 'POST', body: '' }),
+			fetch('/api/lookup', { method: 'POST', body: ' \t\n' }),
 		).rejects.toBeInstanceOf(SyntaxError);
 	} finally {
 		cleanup();
 	}
 });
+
+it.each([undefined, ''])(
+	'preserves no-query POST bootstrap for body %j',
+	async (body) => {
+		const { installMock } = await import('../examples/assets/mock-api.js');
+		const cleanup = installMock(root('/api/bootstrap'));
+		try {
+			const response = await fetch('/api/bootstrap', {
+				method: 'POST',
+				...(body === undefined ? {} : { body }),
+			});
+			expect((await response.json()).options).toEqual([
+				'Popular option',
+				'Featured option',
+				'Recently used option',
+			]);
+		} finally {
+			cleanup();
+		}
+	},
+);
 
 function root(endpoint = '/api/search') {
 	const root = document.createElement('div');
