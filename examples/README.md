@@ -55,6 +55,11 @@ so bootstrap requests have a transport and feedback listeners immediately.
 No live content moves, and native fields and authored suggestions still work
 without JavaScript.
 
+Catalog consumers must load and mount behavior before bootstrap’s first request.
+For example, mount a detached root before connecting it, and keep component
+registration at document scope. The separate installed-package Storybook gate
+must verify this ordering, concurrent examples, and cleanup before activation.
+
 ## Public and package artifacts
 
 `npm run pages:build` checks freshness and writes the public site to ignored
