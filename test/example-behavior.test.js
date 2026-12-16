@@ -2,9 +2,106 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
+	vi.restoreAllMocks();
 	globalThis.fetch = originalFetch;
 	document.body.replaceChildren();
 	vi.useRealTimers();
+});
+
+it('reads native Request POST bodies without consuming them and composes with Request-forwarding wrappers', async () => {
+	const { installMock } = await import('../examples/assets/mock-api.js');
+	const cleanup = installMock(root('/api/lookup'));
+	try {
+		const request = new Request(new URL('/api/lookup', document.baseURI), {
+			method: 'POST',
+			body: '{"query":"Oak"}',
+		});
+		const response = await fetch(request);
+		expect((await response.json()).options[0]).toBe('Lookup: Oak (Item 1)');
+		expect(request.bodyUsed).toBe(false);
+		expect(await request.text()).toBe('{"query":"Oak"}');
+
+		const transport = globalThis.fetch;
+		globalThis.fetch = (input, init) =>
+			transport(new Request(new URL(input, document.baseURI), init));
+		const forwarded = await fetch('/api/lookup', {
+			method: 'POST',
+			body: '{"query":"Elm"}',
+		});
+		expect((await forwarded.json()).options[0]).toBe(
+			'Lookup: Elm (Item 1)',
+		);
+		globalThis.fetch = transport;
+	} finally {
+		cleanup();
+	}
+});
+
+it.each(['cleanup', 'abort'])(
+	'does not schedule or respond after %s during an asynchronous cloned body read',
+	async (action) => {
+		vi.useFakeTimers();
+		const { installMock } = await import('../examples/assets/mock-api.js');
+		const cleanup = installMock(root('/api/lookup'));
+		let release;
+		const gate = new Promise((resolve) => {
+			release = resolve;
+		});
+		const text = Request.prototype.text;
+		const reading = vi
+			.spyOn(Request.prototype, 'text')
+			.mockImplementation(async function () {
+				const body = await text.call(this);
+				await gate;
+				return body;
+			});
+		try {
+			const controller = new AbortController();
+			const request = new Request(
+				new URL('/api/lookup', document.baseURI),
+				{
+					method: 'POST',
+					body: '{"query":"Oak"}',
+					signal: controller.signal,
+				},
+			);
+			const outcome = fetch(request).then(
+				() => 'response',
+				(error) => error.name,
+			);
+			expect(reading).toHaveBeenCalledOnce();
+			if (action === 'cleanup') cleanup();
+			else controller.abort();
+			expect(await outcome).toBe('AbortError');
+			release();
+			await vi.runAllTimersAsync();
+			expect(vi.getTimerCount()).toBe(0);
+			expect(request.bodyUsed).toBe(false);
+		} finally {
+			release();
+			cleanup();
+		}
+	},
+);
+
+it('rejects invalid POST JSON instead of substituting an empty query', async () => {
+	const { installMock } = await import('../examples/assets/mock-api.js');
+	const cleanup = installMock(root('/api/lookup'));
+	try {
+		await expect(
+			fetch(
+				new Request(new URL('/api/lookup', document.baseURI), {
+					method: 'POST',
+					body: 'not JSON',
+				}),
+			),
+		).rejects.toBeInstanceOf(SyntaxError);
+		await expect(
+			fetch('/api/lookup', { method: 'POST', body: '' }),
+		).rejects.toBeInstanceOf(SyntaxError);
+	} finally {
+		cleanup();
+	}
 });
 
 function root(endpoint = '/api/search') {

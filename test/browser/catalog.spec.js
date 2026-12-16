@@ -4,6 +4,149 @@ import { test, expect } from '@playwright/test';
 import { exampleFixture } from '../example-fixture.js';
 import { buildPages } from '../../scripts/build-pages.js';
 
+test('native Request bodies, init overrides, and forwarding wrappers preserve queries and abort deferred reads safely', async ({
+	page,
+}) => {
+	await page.route('**/request-fixture.html', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: '<!doctype html><title>Request fixture</title><div id="fixture"><dynamic-datalist endpoint="/api/lookup"><input></dynamic-datalist></div>',
+		}),
+	);
+	await page.goto('/request-fixture.html');
+	const result = await page.evaluate(async () => {
+		const { installMock } = await import(
+			new URL('/examples/assets/mock-api.js', location.href).href
+		);
+		const root = document.querySelector('#fixture');
+		const cleanup = installMock(root);
+		const firstOption = async (...args) =>
+			(await (await fetch(...args)).json()).options[0];
+		const url = new URL('/api/lookup', location.href);
+		const request = new Request(url, {
+			method: 'POST',
+			body: '{"query":"Oak"}',
+		});
+		const direct = await firstOption(request);
+		const unused = !request.bodyUsed;
+		const originalBody = await request.text();
+		const aborted = new AbortController();
+		aborted.abort();
+		const overridden = new Request(url, {
+			method: 'POST',
+			body: '{"query":"Old"}',
+			signal: aborted.signal,
+		});
+		const bodyOverride = await firstOption(overridden, {
+			body: '{"query":"Birch"}',
+			signal: new AbortController().signal,
+		});
+		const overriddenOriginal = await overridden.text();
+		const methodOverride = await firstOption(new Request(url), {
+			method: 'POST',
+			body: '{"query":"Pine"}',
+		});
+		const transport = window.fetch;
+		window.fetch = (input, init) => transport(new Request(input, init));
+		const forwarded = await firstOption(url, {
+			method: 'POST',
+			body: '{"query":"Elm"}',
+		});
+		window.fetch = transport;
+		const invalid = await fetch(
+			new Request(url, { method: 'POST', body: 'not JSON' }),
+		).then(
+			() => 'response',
+			(error) => error.name,
+		);
+		cleanup();
+
+		const cancellations = [];
+		for (const action of ['cleanup', 'abort']) {
+			const dispose = installMock(root);
+			const text = Request.prototype.text;
+			const nativeTimeout = window.setTimeout;
+			let release;
+			let started = false;
+			let scheduled = 0;
+			const gate = new Promise((resolve) => {
+				release = resolve;
+			});
+			Request.prototype.text = async function () {
+				started = true;
+				const value = await text.call(this);
+				await gate;
+				return value;
+			};
+			window.setTimeout = (callback, delay, ...args) => {
+				if (delay === 100) scheduled++;
+				return nativeTimeout(callback, delay, ...args);
+			};
+			let replacement;
+			try {
+				const controller = new AbortController();
+				const input = new Request(url, {
+					method: 'POST',
+					body: '{"query":"Oak"}',
+					signal: controller.signal,
+				});
+				const outcome = fetch(input).then(
+					() => 'response',
+					(error) => error.name,
+				);
+				if (action === 'cleanup') dispose();
+				else controller.abort();
+				const status = await outcome;
+				dispose();
+				replacement = installMock(root);
+				release();
+				await new Promise((resolve) => nativeTimeout(resolve, 150));
+				cancellations.push({
+					action,
+					started,
+					status,
+					scheduled,
+					unused: !input.bodyUsed,
+				});
+			} finally {
+				release();
+				dispose();
+				replacement?.();
+				Request.prototype.text = text;
+				window.setTimeout = nativeTimeout;
+			}
+		}
+		return {
+			direct,
+			unused,
+			originalBody,
+			bodyOverride,
+			overriddenOriginal,
+			methodOverride,
+			forwarded,
+			invalid,
+			cancellations,
+		};
+	});
+	expect(result).toEqual({
+		direct: 'Lookup: Oak (Item 1)',
+		unused: true,
+		originalBody: '{"query":"Oak"}',
+		bodyOverride: 'Lookup: Birch (Item 1)',
+		overriddenOriginal: '{"query":"Old"}',
+		methodOverride: 'Lookup: Pine (Item 1)',
+		forwarded: 'Lookup: Elm (Item 1)',
+		invalid: 'SyntaxError',
+		cancellations: ['cleanup', 'abort'].map((action) => ({
+			action,
+			started: true,
+			status: 'AbortError',
+			scheduled: 0,
+			unused: true,
+		})),
+	});
+});
+
 test('isolated Pages artifact includes simulation modules and root-scoped catalog teardown', async ({
 	page,
 }) => {

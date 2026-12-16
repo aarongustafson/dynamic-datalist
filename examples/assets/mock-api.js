@@ -5,7 +5,7 @@ let transport;
 function installTransport() {
 	const previous = globalThis.fetch;
 	const state = { roots: new Set(), pending: new Set(), previous };
-	const wrapper = (input, options = {}) => {
+	const wrapper = async (input, options = {}) => {
 		const raw =
 			typeof input === 'string' || input instanceof URL
 				? String(input)
@@ -28,48 +28,74 @@ function installTransport() {
 			}),
 		);
 		if (!owned) return previous.call(globalThis, input, options);
-		const signal = options.signal ?? input?.signal;
-		if (signal?.aborted) return Promise.reject(signal.reason);
-		let query =
+		const request = new Request(
+			input instanceof Request ? input.clone() : url,
+			options,
+		);
+		const { signal } = request;
+		if (signal.aborted) throw signal.reason;
+		const urlQuery =
 			url.searchParams.get('query') ??
 			url.searchParams.get('term') ??
 			url.searchParams.get('username') ??
 			'';
-		if (options.method?.toUpperCase() === 'POST')
-			query = Object.values(JSON.parse(options.body || '{}'))[0] || '';
 		return new Promise((resolve, reject) => {
-			const finish = () => {
+			let timer;
+			let settled = false;
+			const finish = (callback, value) => {
+				if (settled) return;
+				settled = true;
 				clearTimeout(timer);
-				signal?.removeEventListener('abort', abort);
+				signal.removeEventListener('abort', abort);
 				state.pending.delete(abort);
+				callback(value);
 			};
 			const abort = () => {
-				finish();
-				reject(
-					new DOMException(
-						'The demo request was cancelled.',
-						'AbortError',
-					),
+				finish(
+					reject,
+					signal.aborted
+						? signal.reason
+						: new DOMException(
+								'The demo request was cancelled.',
+								'AbortError',
+							),
 				);
 			};
-			const timer = setTimeout(() => {
-				finish();
-				resolve(
-					new Response(
-						JSON.stringify(
-							responder
-								? responder(query)
-								: { error: 'Service unavailable' },
-						),
-						{
-							status: responder ? 200 : 503,
-							headers: { 'Content-Type': 'application/json' },
-						},
-					),
-				);
-			}, 100);
 			state.pending.add(abort);
-			signal?.addEventListener('abort', abort, { once: true });
+			signal.addEventListener('abort', abort, { once: true });
+			const query =
+				request.method === 'POST'
+					? request
+							.text()
+							.then(
+								(body) =>
+									Object.values(JSON.parse(body))[0] || '',
+							)
+					: Promise.resolve(urlQuery);
+			query.then(
+				(value) => {
+					if (settled) return;
+					timer = setTimeout(() => {
+						finish(
+							resolve,
+							new Response(
+								JSON.stringify(
+									responder
+										? responder(value)
+										: { error: 'Service unavailable' },
+								),
+								{
+									status: responder ? 200 : 503,
+									headers: {
+										'Content-Type': 'application/json',
+									},
+								},
+							),
+						);
+					}, 100);
+				},
+				(error) => finish(reject, error),
+			);
 		});
 	};
 	state.wrapper = wrapper;
