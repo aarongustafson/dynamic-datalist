@@ -5,7 +5,7 @@
 		"package": "@aarongustafson/dynamic-datalist",
 		"tagName": "dynamic-datalist",
 		"registrationExport": "./define.js",
-		"version": "3.1.0"
+		"version": "3.1.1"
 	},
 	"styles": "/* Component-specific examples only. See README.md before adding styles. */\n.log {\n\tmargin-block: 1rem;\n\tpadding: 0.75rem;\n\tbackground: Canvas;\n\tcolor: CanvasText;\n\tborder-left: 4px solid;\n\tfont-size: 0.9rem;\n\tborder-radius: 4px;\n}\n\n.log.error {\n\tbackground: #ffebee;\n\tcolor: #4a1010;\n\tborder-left-color: #a62929;\n}\n\n.log.error strong {\n\tcolor: #c62828;\n}\n",
 	"publicFiles": [
@@ -313,8 +313,8 @@
 				{
 					"file": "registration.html",
 					"language": "html",
-					"code": "<script type=\"module\">\n\n  import { DynamicDatalistElement } from 'https://esm.sh/@aarongustafson/dynamic-datalist@3.1.0/dynamic-datalist.js?bundle&target=es2022';\n\n  if (!customElements.get('dynamic-datalist')) {\n    customElements.define('dynamic-datalist', DynamicDatalistElement);\n  }\n</script>",
-					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n\n  import { DynamicDatalistElement } from 'https://esm.sh/@aarongustafson/dynamic-datalist@3.1.0/dynamic-datalist.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('dynamic-datalist')) {\n    customElements.define('dynamic-datalist', DynamicDatalistElement);\n  }\n&lt;/script&gt;</mark>"
+					"code": "<script type=\"module\">\n\n  import { DynamicDatalistElement } from 'https://esm.sh/@aarongustafson/dynamic-datalist@3.1.1/dynamic-datalist.js?bundle&target=es2022';\n\n  if (!customElements.get('dynamic-datalist')) {\n    customElements.define('dynamic-datalist', DynamicDatalistElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n\n  import { DynamicDatalistElement } from 'https://esm.sh/@aarongustafson/dynamic-datalist@3.1.1/dynamic-datalist.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('dynamic-datalist')) {\n    customElements.define('dynamic-datalist', DynamicDatalistElement);\n  }\n&lt;/script&gt;</mark>"
 				}
 			],
 			"html": "<dynamic-datalist endpoint=\"/api/demo\" bootstrap=\"\">\n\t<label for=\"demo-input\">\n\t\tSearch\n\t\t<input\n\t\t\ttype=\"text\"\n\t\t\tid=\"demo-input\"\n\t\t\tname=\"demo\"\n\t\t\tlist=\"demo-options\"\n\t\t\taria-describedby=\"demo-help\"\n\t\t\tplaceholder=\"Type to fetch\"\n\t\t/>\n\t</label>\n\t<small id=\"demo-help\">Choose a suggestion or type your own value.</small>\n\t<datalist id=\"demo-options\">\n\t\t<option>Popular option</option>\n\t</datalist>\n</dynamic-datalist>\n<noscript\n\t><p>\n\t\tSuggestions won’t update without JavaScript. You can still type a value\n\t\tor use the initial suggestion.\n\t</p></noscript\n>\n",
