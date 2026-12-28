@@ -65,13 +65,18 @@ describe('authored example distribution', () => {
 		expect(pkg.files).toContain('examples/catalog.json');
 		expect(pkg.files).not.toContain('examples');
 		const catalog = await json('examples/catalog.json');
-		const [packed] = JSON.parse(
+		const packResult = JSON.parse(
 			execFileSync(
 				'npm',
 				['pack', '--dry-run', '--json', '--ignore-scripts'],
 				{ encoding: 'utf8' },
 			),
 		);
+		const packages = Array.isArray(packResult)
+			? packResult
+			: Object.values(packResult);
+		expect(packages).toHaveLength(1);
+		const [packed] = packages;
 		const files = packed.files.map(({ path }) => path);
 		expect(files).toContain('examples/catalog.json');
 		for (const example of catalog.examples) {
