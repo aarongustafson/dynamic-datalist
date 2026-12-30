@@ -347,8 +347,8 @@
 				{
 					"file": "registration.html",
 					"language": "html",
-					"code": "<script type=\"module\">\n\n  import { defineDynamicDatalist } from 'https://unpkg.com/@aarongustafson/dynamic-datalist@latest/define.js?module';\n\n  defineDynamicDatalist();\n</script>",
-					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n\n  import { defineDynamicDatalist } from 'https://unpkg.com/@aarongustafson/dynamic-datalist@latest/define.js?module';\n\n  defineDynamicDatalist();\n&lt;/script&gt;</mark>"
+					"code": "<script type=\"module\">\n\n  const { defineDynamicDatalist } =\n    await import('https://unpkg.com/@aarongustafson/dynamic-datalist@latest/define.js?module');\n\n  defineDynamicDatalist();\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n\n  const { defineDynamicDatalist } =\n    await import('https://unpkg.com/@aarongustafson/dynamic-datalist@latest/define.js?module');\n\n  defineDynamicDatalist();\n&lt;/script&gt;</mark>"
 				}
 			],
 			"html": "<dynamic-datalist endpoint=\"/api/demo\" bootstrap=\"\">\n\t<label for=\"demo-input\">\n\t\tSearch\n\t\t<input\n\t\t\ttype=\"text\"\n\t\t\tid=\"demo-input\"\n\t\t\tname=\"demo\"\n\t\t\tlist=\"demo-options\"\n\t\t\taria-describedby=\"demo-help\"\n\t\t\tplaceholder=\"Type to fetch\"\n\t\t/>\n\t</label>\n\t<small id=\"demo-help\">Choose a suggestion or type your own value.</small>\n\t<datalist id=\"demo-options\">\n\t\t<option>Popular option</option>\n\t</datalist>\n</dynamic-datalist>\n<noscript\n\t><p>\n\t\tSuggestions won’t update without JavaScript. You can still type a value\n\t\tor use the initial suggestion.\n\t</p></noscript\n>\n",

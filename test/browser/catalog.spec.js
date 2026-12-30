@@ -4,6 +4,43 @@ import { test, expect } from '@playwright/test';
 import { exampleFixture } from '../example-fixture.js';
 import { buildPages } from '../../scripts/build-pages.js';
 
+test('does not fetch behaviors when their example roots are absent', async ({
+	page,
+}) => {
+	const requests = [];
+	page.on('request', (request) => {
+		if (/\/examples\/.*\.js$/.test(request.url()))
+			requests.push(request.url());
+	});
+	await page.route('**/demo/behavior-scope.html', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: '<!doctype html><title>Behavior scope</title><main>Native fallback</main>',
+		}),
+	);
+	await page.goto('/demo/behavior-scope.html');
+	await page.evaluate(
+		() => import(new URL('./example-behaviors.js', location.href).href),
+	);
+	await expect(page.getByRole('main')).toHaveText('Native fallback');
+	expect(requests).toEqual([]);
+});
+
+test('prepares behavior transports before registering bootstrap examples', async ({
+	page,
+}) => {
+	const requests = [];
+	page.on('request', (request) => {
+		if (new URL(request.url()).pathname === '/api/bootstrap')
+			requests.push(request.url());
+	});
+	await page.goto('/demo/index.html');
+	await expect(
+		page.locator('#example9 datalist option').first(),
+	).toBeAttached();
+	expect(requests).toEqual([]);
+});
+
 test('real POST bootstrap preserves absent and empty bodies through native Request forwarding but rejects nonempty invalid JSON', async ({
 	page,
 }) => {

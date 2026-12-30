@@ -15,7 +15,7 @@
 		{
 			"file": "registration.html",
 			"language": "html",
-			"include": ["L1", "L3-L7"]
+			"include": ["L1", "L3-L8"]
 		}
 	]
 }

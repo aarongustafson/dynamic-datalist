@@ -105,6 +105,7 @@ describe('authored example distribution', () => {
 			'package.json',
 			...catalog.publicFiles,
 			'examples/catalog.json',
+			'examples/index.json',
 		]);
 		for (const entry of await readdir('demo'))
 			if (/\.(html|css|js)$/.test(entry)) files.add(`demo/${entry}`);

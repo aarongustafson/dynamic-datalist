@@ -1,36 +1,242 @@
-import { mount as mount0 } from '../examples/basic-get/behavior.js';
-const root0 = document.querySelector('#basic-get .demo');
-if (root0) mount0(root0);
-import { mount as mount1 } from '../examples/bootstrap/behavior.js';
-const root1 = document.querySelector('#bootstrap .demo');
-if (root1) mount1(root1);
-import { mount as mount2 } from '../examples/post-request/behavior.js';
-const root2 = document.querySelector('#post-request .demo');
-if (root2) mount2(root2);
-import { mount as mount3 } from '../examples/custom-key/behavior.js';
-const root3 = document.querySelector('#custom-key .demo');
-if (root3) mount3(root3);
-import { mount as mount4 } from '../examples/existing-datalist/behavior.js';
-const root4 = document.querySelector('#existing-datalist .demo');
-if (root4) mount4(root4);
-import { mount as mount5 } from '../examples/product-search-example/behavior.js';
-const root5 = document.querySelector('#product-search-example .demo');
-if (root5) mount5(root5);
-import { mount as mount6 } from '../examples/user-mentions/behavior.js';
-const root6 = document.querySelector('#user-mentions .demo');
-if (root6) mount6(root6);
-import { mount as mount7 } from '../examples/address-autocomplete/behavior.js';
-const root7 = document.querySelector('#address-autocomplete .demo');
-if (root7) mount7(root7);
-import { mount as mount8 } from '../examples/event-handling/behavior.js';
-const root8 = document.querySelector('#event-handling .demo');
-if (root8) mount8(root8);
-import { mount as mount9 } from '../examples/loading-errors/behavior.js';
-const root9 = document.querySelector('#loading-errors .demo');
-if (root9) mount9(root9);
-import { mount as mount10 } from '../examples/esm-example/behavior.js';
-const root10 = document.querySelector('#esm-example .demo');
-if (root10) mount10(root10);
-import { mount as mount11 } from '../examples/unpkg-example/behavior.js';
-const root11 = document.querySelector('#unpkg-example .demo');
-if (root11) mount11(root11);
+const mounts = [];
+const root0 = document
+	.getElementById('basic-get')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root0) {
+	mounts.push(
+		import('../examples/basic-get/behavior.js')
+			.then(({ mount: mount0 }) => {
+				if (root0.isConnected) mount0(root0);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'basic-get',
+					error,
+				),
+			),
+	);
+}
+const root1 = document
+	.getElementById('bootstrap')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root1) {
+	mounts.push(
+		import('../examples/bootstrap/behavior.js')
+			.then(({ mount: mount1 }) => {
+				if (root1.isConnected) mount1(root1);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'bootstrap',
+					error,
+				),
+			),
+	);
+}
+const root2 = document
+	.getElementById('post-request')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root2) {
+	mounts.push(
+		import('../examples/post-request/behavior.js')
+			.then(({ mount: mount2 }) => {
+				if (root2.isConnected) mount2(root2);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'post-request',
+					error,
+				),
+			),
+	);
+}
+const root3 = document
+	.getElementById('custom-key')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root3) {
+	mounts.push(
+		import('../examples/custom-key/behavior.js')
+			.then(({ mount: mount3 }) => {
+				if (root3.isConnected) mount3(root3);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'custom-key',
+					error,
+				),
+			),
+	);
+}
+const root4 = document
+	.getElementById('existing-datalist')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root4) {
+	mounts.push(
+		import('../examples/existing-datalist/behavior.js')
+			.then(({ mount: mount4 }) => {
+				if (root4.isConnected) mount4(root4);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'existing-datalist',
+					error,
+				),
+			),
+	);
+}
+const root5 = document
+	.getElementById('product-search-example')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root5) {
+	mounts.push(
+		import('../examples/product-search-example/behavior.js')
+			.then(({ mount: mount5 }) => {
+				if (root5.isConnected) mount5(root5);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'product-search-example',
+					error,
+				),
+			),
+	);
+}
+const root6 = document
+	.getElementById('user-mentions')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root6) {
+	mounts.push(
+		import('../examples/user-mentions/behavior.js')
+			.then(({ mount: mount6 }) => {
+				if (root6.isConnected) mount6(root6);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'user-mentions',
+					error,
+				),
+			),
+	);
+}
+const root7 = document
+	.getElementById('address-autocomplete')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root7) {
+	mounts.push(
+		import('../examples/address-autocomplete/behavior.js')
+			.then(({ mount: mount7 }) => {
+				if (root7.isConnected) mount7(root7);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'address-autocomplete',
+					error,
+				),
+			),
+	);
+}
+const root8 = document
+	.getElementById('event-handling')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root8) {
+	mounts.push(
+		import('../examples/event-handling/behavior.js')
+			.then(({ mount: mount8 }) => {
+				if (root8.isConnected) mount8(root8);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'event-handling',
+					error,
+				),
+			),
+	);
+}
+const root9 = document
+	.getElementById('loading-errors')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root9) {
+	mounts.push(
+		import('../examples/loading-errors/behavior.js')
+			.then(({ mount: mount9 }) => {
+				if (root9.isConnected) mount9(root9);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'loading-errors',
+					error,
+				),
+			),
+	);
+}
+const root10 = document
+	.getElementById('esm-example')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root10) {
+	mounts.push(
+		import('../examples/esm-example/behavior.js')
+			.then(({ mount: mount10 }) => {
+				if (root10.isConnected) mount10(root10);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'esm-example',
+					error,
+				),
+			),
+	);
+}
+const root11 = document
+	.getElementById('unpkg-example')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root11) {
+	mounts.push(
+		import('../examples/unpkg-example/behavior.js')
+			.then(({ mount: mount11 }) => {
+				if (root11.isConnected) mount11(root11);
+			})
+			.catch((error) =>
+				console.error(
+					'Example behavior could not load:',
+					'unpkg-example',
+					error,
+				),
+			),
+	);
+}
+await Promise.all(mounts);

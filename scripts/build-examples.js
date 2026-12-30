@@ -11,6 +11,20 @@ export function packageRelativePath(base, file) {
 	return relative(base, file).replaceAll('\\', '/');
 }
 
+export function isDemoPagePath(file) {
+	return (
+		typeof file === 'string' && /^demo\/[a-z][a-z0-9-]*\.html$/.test(file)
+	);
+}
+
+export function isDocumentOutputPath(file) {
+	return (
+		isDemoPagePath(file) ||
+		(typeof file === 'string' &&
+			/^examples\/documents\/[a-z][a-z0-9-]*\.html$/.test(file))
+	);
+}
+
 export function assertFileDestinations(files) {
 	const paths = new Set(files);
 	for (const file of paths) {
@@ -239,7 +253,23 @@ export async function buildExamples({
 			`$1${pkg.version}/`,
 		);
 	const examples = new Map();
-	const commonStyles = (await Promise.all(index.styles.map(read))).join('\n');
+	const readStyle = async (file) => {
+		if (typeof file === 'string' && file.startsWith('../')) {
+			const path = file.slice(3);
+			if (!path.endsWith('.css') || !index.publicFiles?.includes(path))
+				throw new Error(
+					`Styles must name declared public CSS: ${file}`,
+				);
+			inputPaths.add(path);
+			return (await readPackageFiles(cwd, [path]))
+				.get(path)
+				.toString('utf8');
+		}
+		return read(file);
+	};
+	const commonStyles = (await Promise.all(index.styles.map(readStyle))).join(
+		'\n',
+	);
 	for (const page of index.pages) {
 		for (const section of page.sections) {
 			for (const file of section.examples ?? [section.example]) {
@@ -270,11 +300,29 @@ export async function buildExamples({
 						`Document examples require frame title, openLabel, positive height, and live.registration: ${file}`,
 					);
 				if (
+					metadata.live.head !== undefined &&
+					(!documentContext ||
+						typeof metadata.live.head !== 'string' ||
+						!metadata.live.head.trim())
+				)
+					throw new Error(
+						`Document head content requires a nonempty live.head path and document context: ${file}`,
+					);
+				if (
 					metadata.live.behavior &&
 					!/^[a-zA-Z_$][\w$]*$/.test(metadata.live.behavior.export)
 				) {
 					throw new Error(`Invalid behavior export in ${file}.`);
 				}
+				if (
+					metadata.live.footer !== undefined &&
+					(!documentContext ||
+						typeof metadata.live.footer !== 'string' ||
+						!metadata.live.footer.trim())
+				)
+					throw new Error(
+						`Document footer content requires a nonempty live.footer path and document context: ${file}`,
+					);
 				const localRead = (name) =>
 					read(
 						packageRelativePath(
@@ -297,14 +345,41 @@ export async function buildExamples({
 						),
 					);
 				}
+				const documentOutput =
+					metadata.live.output === undefined
+						? `examples/documents/${metadata.id}.html`
+						: metadata.live.output;
+				if (documentContext && !isDocumentOutputPath(documentOutput))
+					throw new Error(
+						`Invalid document output: ${documentOutput}`,
+					);
 				examples.set(file, {
 					...metadata,
 					...(documentContext
 						? {
-								documentPath: `../examples/documents/${metadata.id}.html`,
+								documentPath: packageRelativePath(
+									resolve(cwd, 'demo'),
+									resolve(cwd, documentOutput),
+								),
 								registration: versioned(
 									await localRead(metadata.live.registration),
 								),
+								...(metadata.live.head !== undefined
+									? {
+											head: versioned(
+												await localRead(
+													metadata.live.head,
+												),
+											),
+										}
+									: {}),
+								...(metadata.live.footer !== undefined
+									? {
+											footer: await localRead(
+												metadata.live.footer,
+											),
+										}
+									: {}),
 							}
 						: {}),
 					html: await localRead(metadata.live.html),
@@ -332,26 +407,44 @@ export async function buildExamples({
 	const pretty = (contents, parser) =>
 		format(contents, { ...options, parser });
 	const outputs = new Map();
-	const shell = await read('page.html');
-	const htmlRoot =
-		/<html\b(?:[^>"']|"[^"]*"|'[^']*')*>/i.exec(shell)?.[0] ?? '';
-	const rootAttribute = (name, fallback = '') => {
-		const match = new RegExp(
-			`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`,
-			'i',
-		).exec(htmlRoot);
-		return (
-			match?.[1] ??
-			match?.[2] ??
-			match?.[3] ??
-			fallback
-		).toLowerCase();
+	const defaultShell = await read('page.html');
+	const navigationLabels = {
+		'demo/index.html': 'All examples',
+		'demo/esm.html': 'esm.sh example',
+		'demo/unpkg.html': 'unpkg example',
 	};
-	const pageLang = rootAttribute('lang');
-	const pageDir = rootAttribute('dir', 'ltr');
 	for (const page of index.pages) {
-		if (!/^demo\/(?:index|esm|unpkg)\.html$/.test(page.output))
+		if (
+			page.shell !== undefined &&
+			(typeof page.shell !== 'string' || !page.shell.trim())
+		)
+			throw new Error(
+				'Page shell must be a nonempty authored file path.',
+			);
+		const shell =
+			page.shell === undefined ? defaultShell : await read(page.shell);
+		const htmlRoot =
+			/<html\b(?:[^>"']|"[^"]*"|'[^']*')*>/i.exec(shell)?.[0] ?? '';
+		const rootAttribute = (name, fallback = '') => {
+			const match = new RegExp(
+				`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`,
+				'i',
+			).exec(htmlRoot);
+			return (
+				match?.[1] ??
+				match?.[2] ??
+				match?.[3] ??
+				fallback
+			).toLowerCase();
+		};
+		const pageLang = rootAttribute('lang');
+		const pageDir = rootAttribute('dir', 'ltr');
+		if (!isDemoPagePath(page.output))
 			throw new Error(`Unsupported demo output: ${page.output}`);
+		if (outputs.has(page.output))
+			throw new Error(
+				`Demo output destination collision: ${page.output}`,
+			);
 		if (
 			page.codeLiveTabs !== undefined &&
 			typeof page.codeLiveTabs !== 'boolean'
@@ -363,6 +456,11 @@ export async function buildExamples({
 				example.lang.toLowerCase() === pageLang
 					? ''
 					: ` lang="${escapeHTML(example.lang)}"`;
+			const codeLang =
+				example.lang.toLowerCase() === 'en'
+					? ''
+					: ` lang="${escapeHTML(example.lang)}"`;
+			const controlLang = pageLang === 'en' ? '' : ' lang="en"';
 			const dir =
 				example.dir.toLowerCase() === pageDir
 					? ''
@@ -389,8 +487,8 @@ export async function buildExamples({
 <h${level}>${escapeHTML(example.title)}</h${level}>
 ${example.description}
 <div class="code-demo-pair">${codeLiveTabs ? `<tabbed-interface data-demo-tabs presentation="linear">\n<h${level + 1} data-demo-tab="code" hidden>Code</h${level + 1}>` : ''}
-<micro-lighter class="code-panel" language="html" controls="copy" data-label="HTML">
-<pre tabindex="0" aria-label="${escapeHTML(example.labels.code)}"${lang} data-language="html"><code>${code}</code></pre>
+<micro-lighter class="code-panel" language="html" controls="copy" data-label="HTML"${controlLang}>
+<pre tabindex="0" aria-label="${escapeHTML(example.labels.code)}"${codeLang} data-language="html"><code>${code}</code></pre>
 </micro-lighter>
 ${codeLiveTabs ? `<h${level + 1} data-demo-tab="live" hidden>Live example</h${level + 1}>` : ''}
 <div class="demo" data-demo-label="${escapeHTML(example.labels.live)}"${lang}${dir}>${live}</div>
@@ -403,11 +501,12 @@ ${codeLiveTabs ? '</tabbed-interface>' : ''}</div></section>`;
 			const section = page.sections[i];
 			if (section.example) continue;
 			sections[i] =
-				`<section id="${escapeHTML(section.id)}"><h2>${escapeHTML(section.title)}</h2>${await read(section.description)}${section.examples.map((file) => render(examples.get(file), 3)).join('\n')}</section>`;
+				`<section class="demo-section" id="${escapeHTML(section.id)}"><h2>${escapeHTML(section.title)}</h2>${await read(section.description)}${section.examples.map((file) => render(examples.get(file), 3)).join('\n')}</section>`;
 		}
 		const values = {
 			title: escapeHTML(page.title),
 			eyebrow: escapeHTML(page.eyebrow),
+			head: page.head ? await read(page.head) : '',
 			tabsControls:
 				codeLiveTabs && shell.includes('{{tabsControls}}')
 					? (await read('tabs-controls.html')).trim()
@@ -419,7 +518,7 @@ ${codeLiveTabs ? '</tabbed-interface>' : ''}</div></section>`;
 				.filter((candidate) => candidate !== page)
 				.map(
 					(candidate) =>
-						`<a href="./${basename(candidate.output)}">${candidate.output.endsWith('index.html') ? 'All examples' : candidate.output.endsWith('esm.html') ? 'esm.sh example' : 'unpkg example'}</a>`,
+						`<a href="./${basename(candidate.output)}">${escapeHTML(navigationLabels[candidate.output] ?? candidate.title)}</a>`,
 				)
 				.join('\n'),
 			content: `${page.notice ? await read(page.notice) : ''}\n${sections.join('\n')}`,
@@ -455,6 +554,10 @@ ${codeLiveTabs ? '</tabbed-interface>' : ''}</div></section>`;
 			cwd,
 			resolve(cwd, 'demo', example.documentPath),
 		);
+		if (outputs.has(documentOutput))
+			throw new Error(
+				`Document output destination collision: ${documentOutput}`,
+			);
 		let behaviorImport = example.behavior
 			? packageRelativePath(
 					resolve(cwd, dirname(documentOutput)),
@@ -463,31 +566,41 @@ ${codeLiveTabs ? '</tabbed-interface>' : ''}</div></section>`;
 			: null;
 		if (behaviorImport && !behaviorImport.startsWith('.'))
 			behaviorImport = `./${behaviorImport}`;
-		outputs.set(
-			documentOutput,
-			await pretty(
-				`<!doctype html>
+		const html = await pretty(
+			`<!doctype html>
 <html lang="${escapeHTML(example.lang)}" dir="${escapeHTML(example.dir)}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHTML(example.frame.title)}</title>
-<style>${commonStyles}\n${example.styles}</style></head>
-<body><main>${example.html}</main>
+${example.head ? `${example.head}\n` : ''}<style>${commonStyles}\n${example.styles}</style></head>
+<body data-demo-page="embedded"><main>${example.html}</main>${example.footer ? `\n${example.footer}` : ''}
 ${example.registration}
 ${behaviorImport ? `<script type="module">import { ${example.live.behavior.export} } from ${JSON.stringify(behaviorImport)};\n${example.live.behavior.export}(document.body);</script>` : ''}
 </body></html>`,
-				'html',
-			),
+			'html',
 		);
+		// Normalize embedded styles in their final HTML indentation context.
+		outputs.set(documentOutput, await pretty(html, 'html'));
 	}
 	outputs.set(
 		'demo/example-behaviors.js',
 		await pretty(
-			behaviors
-				.map(
-					(example, i) =>
-						`import { ${example.live.behavior.export} as mount${i} } from ${JSON.stringify(example.behaviorPath)};\nconst root${i} = document.querySelector('#${example.id} .demo');\nif (root${i}) mount${i}(root${i});`,
-				)
-				.join('\n'),
+			behaviors.length
+				? [
+						'const mounts = [];',
+						...behaviors.map(
+							(example, i) =>
+								`const root${i} = document.getElementById(${JSON.stringify(example.id)})?.querySelector(':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo');
+if (root${i}) {
+	mounts.push(import(${JSON.stringify(example.behaviorPath)})
+		.then(({ ${example.live.behavior.export}: mount${i} }) => {
+			if (root${i}.isConnected) mount${i}(root${i});
+		})
+		.catch((error) => console.error('Example behavior could not load:', ${JSON.stringify(example.id)}, error)));
+}`,
+						),
+						'await Promise.all(mounts);',
+					].join('\n')
+				: '',
 			'babel',
 		),
 	);
